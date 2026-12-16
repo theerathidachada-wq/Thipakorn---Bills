@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THIPAKORN BILL — TPK THIPAKORN</title>
+  <title>THIPAKORN BILL — THIPAKORN CONSTRUCTION</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -211,7 +211,8 @@
         <!-- Brand Logo Top-Left -->
         <div class="flex items-center justify-between gap-2">
           <div class="tpk-logo-frame rounded-2xl px-3 py-2 flex items-center gap-2.5 flex-1">
-            <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TPK THIPAKORN Logo">
+            <img id="tpkBrandLogoImg" alt="THIPAKORN CONSTRUCTION" class="hidden w-12 h-11 rounded-xl object-cover shadow-sm border border-white/80 shrink-0" />
+            <svg id="tpkFallbackSvg" width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TPK THIPAKORN CONSTRUCTION Logo" class="shrink-0">
               <defs>
                 <linearGradient id="tpkMetalBlue" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#8ec5fc" />
@@ -232,10 +233,10 @@
             </svg>
             <div class="leading-tight">
               <div class="text-sm font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-800 to-sky-600 bg-clip-text text-transparent">
-                TPK THIPAKORN
+                THIPAKORN
               </div>
               <div class="text-[10px] font-semibold tracking-wider text-blue-700/75 uppercase" data-i18n="brandSub">
-                BILL MANAGEMENT
+                ธิพากร การก่อสร้าง
               </div>
             </div>
           </div>
@@ -957,7 +958,7 @@
       customers: 'รายชื่อลูกค้า'
     };
     const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0X5uNzb0ff1NDRMSRay-q0TseggNiTPBsxiTtJT_MRpJ8CxjbBTL3ZZNL_0Xf3SUC0A/exec';
-    const DEFAULT_APP_URL = 'https://thipakorn.github.io/tpk-bill/';
+    const DEFAULT_APP_URL = 'https://theerathidachada-wq.github.io/Thipakorn---Bills/';
 
     // =========================================================================
     // 2. BILINGUAL DICTIONARY (TH / EN)
@@ -1775,19 +1776,42 @@
         `).join('')
         : `<div class="text-center text-slate-400 py-3">${state.lang === 'th' ? 'ไม่มีบิลค้างรับชำระ' : 'All bills paid'}</div>`;
 
-      // Populate Plot dropdown preserving current selection
+      // Populate Plot dropdown linked with Customers (รายชื่อลูกค้า) + Bills, preserving selection
       const plotSelect = document.getElementById('dashPlotFilter');
       const currentPlot = plotSelect ? plotSelect.value : 'ALL';
-      const uniquePlots = Array.from(new Set(state.bills.map(b => String(b.plot || '').trim()).filter(Boolean))).sort();
+      const plotItems = getLinkedPlotOptions();
+      const plotValues = plotItems.map(x => x.plot);
       if (plotSelect) {
         plotSelect.innerHTML = `<option value="ALL">${esc(t.allPlots)}</option>` +
-          uniquePlots.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-        plotSelect.value = uniquePlots.includes(currentPlot) ? currentPlot : 'ALL';
+          plotItems.map(x => `<option value="${esc(x.plot)}">${esc(x.label)}</option>`).join('');
+        plotSelect.value = plotValues.includes(currentPlot) ? currentPlot : 'ALL';
+        syncSearchableInputLabel(plotSelect);
       }
 
       renderDashboardBills();
 
       renderCharts(activeBills, totalPaid, totalPending);
+    }
+
+    function getLinkedPlotOptions() {
+      const map = new Map();
+      state.customers.forEach(c => {
+        const pl = String(c.plotName || c.plot || '').trim();
+        const ow = String(c.ownerName || '').trim();
+        if (pl) map.set(pl, ow);
+      });
+      state.bills.forEach(b => {
+        const pl = String(b.plot || '').trim();
+        const ow = String(b.customer || '').trim();
+        if (pl && !map.has(pl)) map.set(pl, ow);
+      });
+      return Array.from(map.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([plot, owner]) => ({
+          plot,
+          owner,
+          label: owner ? `${plot} (${owner})` : plot
+        }));
     }
 
     function toIsoDate(val) {
@@ -1894,13 +1918,12 @@
       const plotSelect = document.getElementById('repPlotSelect');
       if (plotSelect) {
         const current = plotSelect.value || 'ALL';
-        const allPlots = Array.from(new Set([
-          ...state.bills.map(b => String(b.plot || '').trim()),
-          ...state.customers.map(c => String(c.plot || '').trim())
-        ].filter(Boolean))).sort();
+        const plotItems = getLinkedPlotOptions();
+        const plotValues = plotItems.map(x => x.plot);
         plotSelect.innerHTML = `<option value="ALL">${esc(t.allPlots)}</option>` +
-          allPlots.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-        plotSelect.value = allPlots.includes(current) ? current : 'ALL';
+          plotItems.map(x => `<option value="${esc(x.plot)}">${esc(x.label)}</option>`).join('');
+        plotSelect.value = plotValues.includes(current) ? current : 'ALL';
+        syncSearchableInputLabel(plotSelect);
       }
 
       const { plotVal, bills, expenses } = getPlotReportData();
@@ -3565,6 +3588,16 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hostname.includes('github.io')) {
+        const probe = new Image();
+        probe.onload = () => {
+          const img = document.getElementById('tpkBrandLogoImg');
+          const svg = document.getElementById('tpkFallbackSvg');
+          if (img) { img.src = 'logo.jpg'; img.classList.remove('hidden'); }
+          if (svg) svg.style.display = 'none';
+        };
+        probe.src = 'logo.jpg';
+      }
       enhanceAllSelects();
       ssObserver.observe(document.body, { childList: true, subtree: true });
       document.querySelectorAll('.nav-pill').forEach(btn => {
