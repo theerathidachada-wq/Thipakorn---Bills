@@ -2185,59 +2185,184 @@
         : `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-sm">${esc(t.noMatchingBills)}</td></tr>`;
     }
 
-    function triggerPortraitA4Print() {
-      const styleEl = document.getElementById('dynamicPrintPageStyle');
-      if (styleEl) styleEl.textContent = '@page { size: A4 portrait; margin: 6mm; }';
+    function buildStandalonePrintHtml(areaEl, orientation) {
+      const isLandscape = orientation === 'landscape';
+      const titleText = document.getElementById('modalBillTitle')?.textContent || 'TPK Document';
+      // Copy all inline styles and stylesheet links (excluding dynamicPrintPageStyle)
+      const headStyles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+        .filter(el => el.id !== 'dynamicPrintPageStyle')
+        .map(el => el.outerHTML)
+        .join('\n');
 
-      const area = document.getElementById('printBillArea');
-      if (area) {
-        area.style.zoom = '';
-        area.classList.add('print-a4-portrait');
-        // Printable height of A4 portrait (297mm - 12mm margins = 285mm ~ 1077px at 96dpi)
-        const maxH = 1040;
-        if (area.scrollHeight > maxH) {
-          const z = Math.max(0.55, Math.min(1, maxH / area.scrollHeight));
-          area.style.zoom = z.toFixed(3);
+      const cloneHtml = areaEl.outerHTML;
+      return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(titleText)}</title>
+  ${headStyles}
+  <style>
+    @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 6mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    body * { visibility: visible !important; }
+    #printBillArea {
+      position: static !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: ${isLandscape ? '4px 6px' : '8px 10px'} !important;
+      background: #ffffff !important;
+    }
+    .bill-doc-header {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto !important;
+      align-items: start !important;
+      gap: 14px !important;
+    }
+    .no-print { display: none !important; }
+    table { page-break-inside: avoid !important; }
+    tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+    .print-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+    .print-toolbar button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .print-toolbar button.sec {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    @media print {
+      .print-toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar no-print">
+    <button type="button" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
+    <button type="button" class="sec" onclick="window.close()">ปิดหน้าต่าง</button>
+  </div>
+  ${cloneHtml}
+  <script>
+    (function () {
+      function fitAndPrint() {
+        var el = document.getElementById('printBillArea');
+        var maxH = ${isLandscape ? 700 : 1030};
+        if (el && el.scrollHeight > maxH) {
+          var z = Math.max(0.5, Math.min(1, maxH / el.scrollHeight));
+          el.style.zoom = z.toFixed(3);
         }
+        setTimeout(function () {
+          try { window.focus(); window.print(); } catch (e) {}
+        }, 250);
       }
-
-      const cleanup = () => {
-        if (area) {
-          area.style.zoom = '';
-          area.classList.remove('print-a4-portrait');
-        }
-        if (styleEl) styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-      setTimeout(cleanup, 1500);
+      if (document.readyState === 'complete') {
+        setTimeout(fitAndPrint, 180);
+      } else {
+        window.addEventListener('load', function () { setTimeout(fitAndPrint, 180); });
+      }
+    })();
+  <\/script>
+</body>
+</html>`;
     }
 
-    function triggerLandscapePrint() {
-      const styleEl = document.getElementById('dynamicPrintPageStyle');
-      if (styleEl) styleEl.textContent = '@page { size: A4 landscape; margin: 6mm; }';
+    function printViaHiddenIframe(fullHtml) {
+      const old = document.getElementById('tpkPrintIframe');
+      if (old) old.remove();
+      const iframe = document.createElement('iframe');
+      iframe.id = 'tpkPrintIframe';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.style.opacity = '0';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(fullHtml);
+      doc.close();
+      setTimeout(() => {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (err) {
+          try { window.print(); } catch (e2) {}
+        }
+      }, 450);
+      setTimeout(() => {
+        if (iframe && iframe.parentNode) iframe.remove();
+      }, 60000);
+    }
 
+    function printAreaReliable(orientation) {
       const area = document.getElementById('printBillArea');
-      if (area) {
-        area.style.zoom = '';
-        // Printable height of A4 landscape (210mm - 12mm margins = 198mm ~ 748px at 96dpi)
-        const maxH = 715;
-        if (area.scrollHeight > maxH) {
-          const z = Math.max(0.45, Math.min(1, maxH / area.scrollHeight));
-          area.style.zoom = z.toFixed(3);
+      if (!area) {
+        showToast(state.lang === 'th' ? 'ไม่พบเอกสารสำหรับสั่งพิมพ์' : 'Document not found');
+        return;
+      }
+      const fullHtml = buildStandalonePrintHtml(area, orientation);
+      // Strategy 1: Open clean dedicated print window (best for desktop & Android Chrome Save PDF)
+      let popup = null;
+      try {
+        popup = window.open('', '_blank', 'width=900,height=1100,scrollbars=yes,resizable=yes');
+      } catch (e) {
+        popup = null;
+      }
+      if (popup && !popup.closed) {
+        try {
+          popup.document.open();
+          popup.document.write(fullHtml);
+          popup.document.close();
+          showToast(state.lang === 'th' ? 'เปิดหน้าพิมพ์ / บันทึก PDF แล้ว' : 'Print preview opened');
+          return;
+        } catch (err) {
+          // Fall through to hidden iframe
         }
       }
-
-      const cleanup = () => {
-        if (area) area.style.zoom = '';
-        if (styleEl) styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-      setTimeout(cleanup, 1500);
+      // Strategy 2: Hidden iframe fallback (if popup blocked)
+      printViaHiddenIframe(fullHtml);
+      showToast(state.lang === 'th' ? 'กำลังเปิดหน้าต่างพิมพ์เอกสาร...' : 'Opening print dialog...');
     }
+
+    window.triggerPortraitA4Print = function () {
+      printAreaReliable('portrait');
+    };
+
+    window.triggerLandscapePrint = function () {
+      printAreaReliable('landscape');
+    };
 
     function printPlotReport() {
       if (!canFrontWork()) { requireFrontRole(() => printPlotReport()); return; }
@@ -2254,12 +2379,12 @@
       document.getElementById('modalBillTitle').textContent = `Report (A4 แนวนอน): ${titlePlot}`;
       document.getElementById('modalBillBody').innerHTML = `
         <div id="printBillArea" class="print-a4-landscape bg-white text-slate-900 p-3 space-y-2 text-[10px]">
-          <div class="bg-blue-600 text-white px-3 py-1.5 rounded-md flex items-center justify-between gap-2">
-            <div>
+          <div class="bg-blue-600 text-white px-3 py-1.5 rounded-md grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <div class="min-w-0">
               <div class="font-bold text-xs">รายงานการวางบิลเรียกเก็บค่าบริการ , เสนอราคา และใบแจ้งหนี้</div>
               <div class="text-[9px] text-blue-100">Report on billing for service charges, quotation, and invoice.</div>
             </div>
-            <div class="text-right text-[10px] font-semibold">
+            <div class="text-right text-[10px] font-semibold shrink-0 whitespace-nowrap">
               <div>แปลง / บ้าน: ${esc(titlePlot)}</div>
               <div class="text-[9px] text-blue-100">ช่วงวันที่: ${esc(startVal || 'ทั้งหมด')} – ${esc(endVal || 'ทั้งหมด')}</div>
             </div>
@@ -2578,14 +2703,14 @@
         </div>
 
         <div id="printBillArea" class="print-a4-portrait bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 text-slate-900 space-y-3.5 shadow-sm">
-          <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 ${accentBorder} pb-3">
-            <div>
+          <div class="bill-doc-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b-2 ${accentBorder} pb-3">
+            <div class="min-w-0 pr-2">
               <div class="text-base sm:text-lg font-extrabold text-blue-950">ห้างหุ้นส่วนจำกัด ธิพากร การก่อสร้าง</div>
               <div class="text-xs font-bold text-blue-800">Thipakorn Construction Limited Partnership</div>
               <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Ram Inthra Road, Tharang Subdistrict, Bangkhen District, Bangkok 10230, Thailand</div>
               <div class="text-[11px] text-slate-600">Tel: +66 2 509 4063, +66 81 624 0823 | Tax ID: 0 1035 47012 42 1</div>
             </div>
-            <div class="text-right shrink-0">
+            <div class="text-right shrink-0 whitespace-nowrap">
               <div class="text-sm sm:text-base font-extrabold ${accentText} uppercase">${docTitleTh}</div>
               <div class="text-xs font-bold text-slate-600">${docTitleEn}</div>
               <div class="mt-1.5 text-xs"><b>Doc No:</b> ${esc(b.billNo || '-')}</div>
@@ -2593,7 +2718,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
             <div class="space-y-0.5">
               <div><span class="text-slate-500">To / ลูกค้า:</span> <b>${esc(b.customer || '-')}</b></div>
               <div><span class="text-slate-500">Plot / แปลง:</span> <b>${esc(b.plot || '-')}</b></div>
@@ -2630,7 +2755,7 @@
             </table>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-[11px] text-slate-600 border-t border-slate-200">
+          <div class="grid grid-cols-2 gap-4 pt-2 text-[11px] text-slate-600 border-t border-slate-200">
             <div class="space-y-0.5">
               <div class="font-bold text-slate-800">${isQuote ? 'TERMS & PAYMENT / เงื่อนไขและช่องทางชำระเงิน' : 'PAYMENT / ช่องทางชำระเงิน'}</div>
               <div>Siam Commercial Bank (SCB): 171-2-42578-8 (Phusit Laosakul)</div>
@@ -2714,14 +2839,14 @@
         </div>
 
         <div id="printBillArea" class="print-a4-portrait bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 text-slate-900 space-y-3.5 shadow-sm relative overflow-hidden">
-          <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 border-emerald-700 pb-3">
-            <div>
+          <div class="bill-doc-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b-2 border-emerald-700 pb-3">
+            <div class="min-w-0 pr-2">
               <div class="text-base sm:text-lg font-extrabold text-slate-900">ห้างหุ้นส่วนจำกัด ธิพากร การก่อสร้าง</div>
               <div class="text-xs font-bold text-emerald-800">Thipakorn Construction Limited Partnership</div>
               <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Ram Inthra Road, Tharang Subdistrict, Bangkhen District, Bangkok 10230, Thailand</div>
               <div class="text-[11px] text-slate-600">Tel: +66 2 509 4063, +66 81 624 0823 | Tax ID: 0 1035 47012 42 1</div>
             </div>
-            <div class="text-right shrink-0">
+            <div class="text-right shrink-0 whitespace-nowrap">
               <div class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold mb-1">PAID / ชำระเงินแล้ว</div>
               <div class="text-sm sm:text-base font-extrabold text-emerald-900 uppercase">ใบเสร็จรับเงิน</div>
               <div class="text-xs font-bold text-slate-600">OFFICIAL RECEIPT</div>
@@ -2731,7 +2856,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-emerald-50/40 rounded-xl p-3 border border-emerald-200">
+          <div class="grid grid-cols-2 gap-3 text-xs bg-emerald-50/40 rounded-xl p-3 border border-emerald-200">
             <div>
               <div><span class="text-slate-500">Received From / ได้รับเงินจาก:</span> <b>${esc(b.customer)}</b></div>
               <div><span class="text-slate-500">Plot / แปลง:</span> <b>${esc(b.plot)}</b></div>
