@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36447003/README.md)
+[README.md](https://github.com/user-attachments/files/36494293/README.md)
 # THIPAKORN BILL (TPK THIPAKORN) - คู่มือติดตั้งและอัปเดต
 
 ## ไฟล์ภายในแพ็กเกจ
