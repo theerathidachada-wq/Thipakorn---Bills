@@ -1887,6 +1887,23 @@
       return { code: 'PENDING', isCancelled: false, isPaidFull: false, isPaid50: false, paid: 0, remaining: net, pct: 0 };
     }
 
+    function hasBillNo(b) {
+      const no = String((b && b.billNo) || '').trim();
+      return no !== '' && no !== '-';
+    }
+
+    function getUnallocatedPlotPayTotal(plotVal) {
+      return (state.plotPayments || [])
+        .filter(p => (plotVal === undefined || plotVal === 'ALL' || p.plot === plotVal) && !String(p.note || '').includes('[ALLOC]'))
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    }
+
+    function isBillCancelledForReport(b) {
+      return String((b && b.paymentStatus) || '').toUpperCase().includes('CANCEL') ||
+        String((b && b.paymentMethod) || '').includes('ยกเลิก') ||
+        (Number(b && b.netTotal) || 0) < 0;
+    }
+
     function statusBadge(status) {
       const t = I18N[state.lang];
       const s = String(status || '').toUpperCase();
@@ -1935,20 +1952,23 @@
 
     function renderDashboard() {
       const t = I18N[state.lang];
-      const activeBills = state.bills.filter(b => !getBillPaymentInfo(b).isCancelled);
+      const activeBills = state.bills.filter(b => hasBillNo(b) && !getBillPaymentInfo(b).isCancelled);
       const totalBilled = activeBills.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
       const paidBills = activeBills.filter(b => getBillPaymentInfo(b).isPaidFull);
       const partialBills = activeBills.filter(b => getBillPaymentInfo(b).isPaid50);
-      const totalPaid = activeBills.reduce((s, b) => s + getBillPaymentInfo(b).paid, 0);
+      const unallocPaid = getUnallocatedPlotPayTotal('ALL');
+      const totalPaidBills = activeBills.reduce((s, b) => s + getBillPaymentInfo(b).paid, 0);
+      const totalPaid = Math.round((totalPaidBills + unallocPaid) * 100) / 100;
       const pendingBills = activeBills.filter(b => getBillPaymentInfo(b).remaining > 0.001);
-      const totalPending = activeBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
+      const totalPendingBills = activeBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
+      const totalPending = Math.max(0, Math.round((totalPendingBills - unallocPaid) * 100) / 100);
       const totalExp = state.expenses.reduce((s, e) => s + (Number(e.totalExpense) || 0), 0);
-      const pctPaid = totalBilled > 0 ? Math.round((totalPaid / totalBilled) * 100) : 0;
+      const pctPaid = totalBilled > 0 ? Math.min(100, Math.round((totalPaid / totalBilled) * 100)) : 0;
 
       document.getElementById('kpiBilledVal').textContent = fmtTHB(totalBilled);
       document.getElementById('kpiBilledSub').textContent = `${activeBills.length} ${t.billsCount}`;
       document.getElementById('kpiPaidVal').textContent = fmtTHB(totalPaid);
-      document.getElementById('kpiPaidSub').textContent = `${pctPaid}% (${paidBills.length} ${t.billsCount}${partialBills.length ? ` · 50%: ${partialBills.length}` : ''})`;
+      document.getElementById('kpiPaidSub').textContent = `${pctPaid}% (${paidBills.length} ${t.billsCount}${partialBills.length ? ` · 50%: ${partialBills.length}` : ''}${unallocPaid > 0 ? (state.lang === 'th' ? ` · แบ่งชำระ ${fmtTHB(unallocPaid)}` : ` · Lump ${fmtTHB(unallocPaid)}`) : ''})`;
       document.getElementById('kpiPendingVal').textContent = fmtTHB(totalPending);
       document.getElementById('kpiPendingSub').textContent = `${pendingBills.length} ${t.billsCount}`;
       document.getElementById('kpiExpVal').textContent = fmtTHB(totalExp);
@@ -1973,7 +1993,7 @@
               <div class="font-bold text-slate-800 truncate">${esc(b.billNo)} · ${esc(b.plot)}</div>
               <div class="text-[11px] text-slate-500 truncate">${esc(b.customer)}</div>
             </div>
-            <span class="font-bold text-amber-700 shrink-0">${fmtTHB(b.netTotal)}</span>
+            <span class="font-bold text-amber-700 shrink-0">${fmtTHB(getBillPaymentInfo(b).remaining)}</span>
           </button>
         `).join('')
         : `<div class="text-center text-slate-400 py-3">${state.lang === 'th' ? 'ไม่มีบิลค้างรับชำระ' : 'All bills paid'}</div>`;
@@ -2078,6 +2098,7 @@
       if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilters);
 
       const matched = state.bills.filter(b => {
+        if (!hasBillNo(b)) return false;
         const matchQ = !q || [b.billNo, b.plot, b.customer, b.description, b.receiptNo].some(v => String(v || '').toLowerCase().includes(q));
         const matchPlot = plotVal === 'ALL' || String(b.plot || '').trim() === plotVal;
         const iso = toIsoDate(b.docDate);
@@ -2156,17 +2177,11 @@
       }
 
       const { plotVal, bills, expenses } = getPlotReportData();
-      const hasBillNo = b => {
-        const no = String(b.billNo || '').trim();
-        return no !== '' && no !== '-';
-      };
       const sortedAll = [...bills].sort(compareBillsAsc);
       // Summary box (table + 3 KPI cards) reads ONLY bills that have a billNo
       const sorted = sortedAll.filter(hasBillNo);
 
-      const isCancelled = b => String(b.paymentStatus || '').toUpperCase().includes('CANCEL') ||
-        String(b.paymentMethod || '').includes('ยกเลิก') ||
-        (Number(b.netTotal) || 0) < 0;
+      const isCancelled = isBillCancelledForReport;
       const isTransfer = b => !isCancelled(b) && (String(b.paymentMethod || '').includes('โอน') || String(b.paymentMethod || '').toUpperCase().includes('TRANSFER'));
       const isProject = b => !isCancelled(b) && (String(b.paymentMethod || '').includes('โครงการ') || String(b.paymentMethod || '').toUpperCase().includes('PROJECT'));
       const isWaitingCust = b => !isCancelled(b) && b.paymentStatus !== 'PAID' && (
@@ -2352,7 +2367,7 @@
     }
 
     function getPlotRemainingBeforeNewPayment(plotVal) {
-      const plotBills = state.bills.filter(b => b.plot === plotVal && !getBillPaymentInfo(b).isCancelled);
+      const plotBills = state.bills.filter(b => b.plot === plotVal && hasBillNo(b) && !getBillPaymentInfo(b).isCancelled);
       const billTotal = plotBills.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
       const billRem = plotBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
       const prevPaidList = (state.plotPayments || []).filter(p => p.plot === plotVal);
@@ -2497,7 +2512,7 @@
       const renderUnpaidBills = () => {
         const pVal = ppPlot.value;
         const unpaid = state.bills
-          .filter(b => b.plot === pVal && !getBillPaymentInfo(b).isCancelled && getBillPaymentInfo(b).remaining > 0.001)
+          .filter(b => b.plot === pVal && hasBillNo(b) && !getBillPaymentInfo(b).isCancelled && getBillPaymentInfo(b).remaining > 0.001)
           .sort(compareBillsAsc);
         if (!unpaid.length) {
           billsListEl.innerHTML = `<div class="text-center text-slate-400 py-2 text-[11px]">ไม่พบบิลค้างชำระในแปลงนี้</div>`;
@@ -3203,7 +3218,7 @@
             </div>
           </div>
 
-          <div class="text-[10px] font-bold text-rose-600 pt-0.5">รายการงานแก้ไข , เพิ่ม-ลด : ${esc(titlePlot)} (${bills.length} รายการ)</div>
+          <div class="text-[10px] font-bold text-rose-600 pt-0.5">รายการงานแก้ไข , เพิ่ม-ลด : ${esc(titlePlot)} (${bills.length} รายการ · มีเลขบิล ${bills.filter(hasBillNo).length})</div>
           <table class="w-full border-collapse border border-slate-300 text-[9px] leading-tight">
             <thead class="bg-blue-900 text-white">
               <tr>
@@ -4470,16 +4485,18 @@
     // =========================================================================
     function buildLocalAiAnswer(prompt) {
       const q = prompt.toLowerCase();
-      const active = state.bills.filter(b => !String(b.paymentStatus).toUpperCase().includes('CANCEL'));
+      const active = state.bills.filter(b => hasBillNo(b) && !getBillPaymentInfo(b).isCancelled);
       const totalBilled = active.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
-      const paid = active.filter(b => b.paymentStatus === 'PAID');
-      const pending = active.filter(b => b.paymentStatus !== 'PAID');
-      const totalPaid = paid.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
-      const totalPending = pending.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
+      const paid = active.filter(b => getBillPaymentInfo(b).isPaidFull);
+      const partial = active.filter(b => getBillPaymentInfo(b).isPaid50);
+      const pending = active.filter(b => getBillPaymentInfo(b).remaining > 0.001);
+      const unallocPaid = getUnallocatedPlotPayTotal('ALL');
+      const totalPaid = Math.round((active.reduce((s, b) => s + getBillPaymentInfo(b).paid, 0) + unallocPaid) * 100) / 100;
+      const totalPending = Math.max(0, Math.round((active.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0) - unallocPaid) * 100) / 100);
       const totalExp = state.expenses.reduce((s, e) => s + (Number(e.totalExpense) || 0), 0);
 
       if (q.includes('ค้าง') || q.includes('pending') || q.includes('open')) {
-        const list = pending.map(b => `• ${b.billNo} (${b.plot}) — ${fmtTHB(b.netTotal)}`).join('\n');
+        const list = pending.map(b => `• ${b.billNo} (${b.plot}) — ${fmtTHB(getBillPaymentInfo(b).remaining)}${getBillPaymentInfo(b).isPaid50 ? ' (คงเหลือ 50%)' : ''}`).join('\n');
         return state.lang === 'th'
           ? `ยอดค้างรับชำระรวม ${fmtTHB(totalPending)} จาก ${pending.length} บิล:\n${list || 'ไม่มีบิลค้างรับชำระ'}`
           : `Total pending receivables: ${fmtTHB(totalPending)} across ${pending.length} bills:\n${list || 'No pending bills.'}`;
@@ -4522,7 +4539,7 @@
       }
       try {
         const context = JSON.stringify({
-          bills: state.bills.map(b => ({ billNo: b.billNo, plot: b.plot, customer: b.customer, netTotal: b.netTotal, status: b.paymentStatus })),
+          bills: state.bills.filter(hasBillNo).map(b => ({ billNo: b.billNo, plot: b.plot, customer: b.customer, netTotal: b.netTotal, remaining: getBillPaymentInfo(b).remaining, status: b.paymentStatus })),
           expenses: state.expenses.map(e => ({ billRef: e.billRef, plot: e.plot, vendor: e.vendor, total: e.totalExpense }))
         });
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
