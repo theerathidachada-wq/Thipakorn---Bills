@@ -128,9 +128,11 @@
       box-shadow: 0 8px 22px rgba(22, 74, 145, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
     }
 
-    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(200, 225, 255, 0.25); border-radius: 999px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(65, 130, 215, 0.35); border-radius: 999px; }
+    .scrollbar-thin { scrollbar-width: auto; scrollbar-color: rgba(59, 130, 246, 0.55) rgba(219, 234, 254, 0.55); }
+    .scrollbar-thin::-webkit-scrollbar { height: 11px; width: 11px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(219, 234, 254, 0.65); border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.55); border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.7); }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.80); }
 
     .ss-wrap { position: relative; display: flex; align-items: center; }
     .ss-input { padding-right: 2rem !important; cursor: text; text-overflow: ellipsis; }
@@ -204,9 +206,9 @@
   <div class="ambient-orb w-[30rem] h-[30rem] bg-blue-200/45 top-1/4 -right-28"></div>
   <div class="ambient-orb w-80 h-80 bg-cyan-100/60 bottom-0 left-1/3"></div>
 
-  <div class="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-5 py-4 lg:py-5 flex flex-col lg:flex-row gap-4 lg:gap-5 min-h-screen">
+  <div class="relative z-10 w-full max-w-full mx-auto px-3 sm:px-4 py-3 lg:py-4 flex flex-col lg:flex-row gap-3 lg:gap-4 min-h-screen">
     <!-- LEFT SIDEBAR (Desktop) / TOP BAR (Mobile/Tablet) -->
-    <aside class="lg:w-64 xl:w-72 shrink-0 flex flex-col gap-4">
+    <aside class="lg:w-60 xl:w-64 shrink-0 flex flex-col gap-3">
       <div class="glass-card p-4 flex flex-col gap-4 lg:sticky lg:top-5">
         <!-- Brand Logo Top-Left -->
         <div class="flex items-center justify-between gap-2">
@@ -491,12 +493,12 @@
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead class="sticky top-0 bg-blue-50/95 backdrop-blur-md z-10">
                   <tr class="border-b border-blue-200/70 text-slate-600 font-semibold">
-                    <th class="py-2.5 px-3" data-i18n="colBillNo">เลขที่บิล</th>
-                    <th class="py-2.5 px-3" data-i18n="colDate">วันที่</th>
-                    <th class="py-2.5 px-3" data-i18n="colPlot">แปลง / บ้าน</th>
-                    <th class="py-2.5 px-3" data-i18n="colCustomer">ลูกค้า</th>
-                    <th class="py-2.5 px-3 text-right" data-i18n="colNet">ยอดสุทธิ (NET)</th>
-                    <th class="py-2.5 px-3 text-center" data-i18n="colStatus">สถานะ</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colBillNo">เลขที่บิล</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colDate">วันที่</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colPlot">แปลง / บ้าน</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colCustomer">ลูกค้า</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="colNet">ยอดสุทธิ (NET)</th>
+                    <th class="py-2.5 px-3 text-center whitespace-nowrap" data-i18n="colStatus">สถานะ</th>
                     <th class="py-2.5 px-3 text-right" data-i18n="colActions">จัดการ</th>
                   </tr>
                 </thead>
@@ -568,14 +570,14 @@
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="border-b border-blue-200/60 text-slate-500 font-semibold">
-                  <th class="py-2.5 px-3" data-i18n="colBillNo">เลขที่บิล</th>
-                  <th class="py-2.5 px-3" data-i18n="colDate">วันที่</th>
-                  <th class="py-2.5 px-3" data-i18n="colPlot">แปลง / บ้าน</th>
-                  <th class="py-2.5 px-3" data-i18n="colCustomer">ลูกค้า</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colBillNo">เลขที่บิล</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colDate">วันที่</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colPlot">แปลง / บ้าน</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colCustomer">ลูกค้า</th>
                   <th class="py-2.5 px-3" data-i18n="colWork">รายละเอียดงาน</th>
-                  <th class="py-2.5 px-3 text-right" data-i18n="colNet">ยอดสุทธิ (NET)</th>
-                  <th class="py-2.5 px-3 text-center" data-i18n="colBillingStatus">สถานะวางบิล</th>
-                  <th class="py-2.5 px-3 text-center" data-i18n="colPayStatus">สถานะชำระเงิน</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="colNet">ยอดสุทธิ (NET)</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap" data-i18n="colBillingStatus">สถานะวางบิล</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap" data-i18n="colPayStatus">สถานะชำระเงิน</th>
                   <th class="py-2.5 px-3 text-right" data-i18n="colActions">จัดการ</th>
                 </tr>
               </thead>
@@ -602,8 +604,8 @@
               <thead>
                 <tr class="border-b border-blue-200/60 text-slate-500 font-semibold">
                   <th class="py-2.5 px-3" data-i18n="colBillRef">อ้างอิงบิล</th>
-                  <th class="py-2.5 px-3" data-i18n="colDate">วันที่จ่าย</th>
-                  <th class="py-2.5 px-3" data-i18n="colPlot">แปลง</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colDate">วันที่จ่าย</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="colPlot">แปลง</th>
                   <th class="py-2.5 px-3" data-i18n="colVendor">ร้านค้า / เรื่อง</th>
                   <th class="py-2.5 px-3" data-i18n="colRequester">ผู้แจ้งเบิก</th>
                   <th class="py-2.5 px-3 text-right" data-i18n="colExpTotal">รวมค่าใช้จ่าย</th>
@@ -1717,19 +1719,19 @@
       const t = I18N[state.lang];
       const s = String(status || '').toUpperCase();
       if (s === 'PAID' || s === 'DONE') {
-        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${t.statusPaid}</span>`;
+        return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${t.statusPaid}</span>`;
       }
       if (s === 'CANCELLED' || s.includes('ยกเลิก')) {
-        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">${t.statusCancelled}</span>`;
+        return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">${t.statusCancelled}</span>`;
       }
-      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${t.statusPending}</span>`;
+      return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${t.statusPending}</span>`;
     }
 
     function billingBadge(status) {
       if (status === 'BILLED') {
-        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">${state.lang === 'th' ? 'วางบิลแล้ว' : 'Billed'}</span>`;
+        return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">${state.lang === 'th' ? 'วางบิลแล้ว' : 'Billed'}</span>`;
       }
-      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${state.lang === 'th' ? 'ยังไม่วางบิล' : 'Unbilled'}</span>`;
+      return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${state.lang === 'th' ? 'ยังไม่วางบิล' : 'Unbilled'}</span>`;
     }
 
     function renderDashboard() {
@@ -1806,7 +1808,6 @@
         if (pl && !map.has(pl)) map.set(pl, ow);
       });
       return Array.from(map.entries())
-        .sort((a, b) => a[0].localeCompare(b[0]))
         .map(([plot, owner]) => ({
           plot,
           owner,
@@ -1832,6 +1833,39 @@
       return '';
     }
 
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function fmtDisplayDate(val) {
+      const s = String(val || '').trim();
+      if (!s) return '-';
+      const iso = toIsoDate(s);
+      if (!iso) return s;
+      const parts = iso.split('-');
+      const y = parts[0];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const d = parts[2];
+      if (mIdx < 0 || mIdx > 11) return s;
+      return `${d} - ${SHORT_MONTHS[mIdx]} - ${y}`;
+    }
+
+    function billNoSortKey(no) {
+      const s = String(no || '').trim().toUpperCase();
+      const m = s.match(/^([A-Z]*)(\d+)-(\d+)/);
+      if (m) return `${m[1]}${m[2].padStart(6, '0')}-${m[3].padStart(6, '0')}`;
+      return s;
+    }
+
+    function compareBillsAsc(a, b) {
+      const ka = billNoSortKey(a.billNo);
+      const kb = billNoSortKey(b.billNo);
+      if (ka && kb && ka !== kb) return ka.localeCompare(kb);
+      if (ka && !kb) return -1;
+      if (!ka && kb) return 1;
+      const da = toIsoDate(a.docDate);
+      const db = toIsoDate(b.docDate);
+      if (da !== db) return da.localeCompare(db);
+      return (a.rowIndex || 0) - (b.rowIndex || 0);
+    }
+
     function renderDashboardBills() {
       const t = I18N[state.lang];
       const q = (document.getElementById('dashBillSearch')?.value || '').trim().toLowerCase();
@@ -1852,12 +1886,7 @@
         return matchQ && matchPlot && matchStart && matchEnd;
       });
 
-      const sorted = [...matched].sort((a, b) => {
-        const da = toIsoDate(a.docDate);
-        const db = toIsoDate(b.docDate);
-        if (da !== db) return db.localeCompare(da);
-        return (b.rowIndex || 0) - (a.rowIndex || 0);
-      });
+      const sorted = [...matched].sort(compareBillsAsc);
 
       const totalFilteredNet = sorted.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
       const badge = document.getElementById('dashBillSummaryBadge');
@@ -1870,12 +1899,12 @@
       tbody.innerHTML = sorted.length
         ? sorted.map(b => `
           <tr class="hover:bg-white/65 transition-colors">
-            <td class="py-2.5 px-3 font-bold text-blue-900 whitespace-nowrap">${esc(b.billNo || '-')}</td>
-            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${esc(b.docDate || '-')}</td>
-            <td class="py-2.5 px-3 font-medium text-slate-800">${esc(b.plot)}</td>
-            <td class="py-2.5 px-3 text-slate-600">${esc(b.customer)}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${fmtTHB(b.netTotal)}</td>
-            <td class="py-2.5 px-3 text-center">${statusBadge(b.paymentStatus)}</td>
+            <td class="py-2 px-3 font-bold text-blue-900 whitespace-nowrap">${esc(b.billNo || '-')}</td>
+            <td class="py-2 px-3 text-slate-600 whitespace-nowrap">${esc(fmtDisplayDate(b.docDate))}</td>
+            <td class="py-2 px-3 font-medium text-slate-800 whitespace-nowrap">${esc(b.plot)}</td>
+            <td class="py-2 px-3 text-slate-600 max-w-[200px] truncate" title="${esc(b.customer)}">${esc(b.customer)}</td>
+            <td class="py-2 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${fmtTHB(b.netTotal)}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">${statusBadge(b.paymentStatus)}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
               ${canFrontWork() ? `
                 <button type="button" onclick="openBillDetail(${b.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700">${t.viewBtn}</button>
@@ -1927,12 +1956,7 @@
       }
 
       const { plotVal, bills, expenses } = getPlotReportData();
-      const sorted = [...bills].sort((a, b) => {
-        const da = toIsoDate(a.docDate);
-        const db = toIsoDate(b.docDate);
-        if (da !== db) return da.localeCompare(db);
-        return (a.rowIndex || 0) - (b.rowIndex || 0);
-      });
+      const sorted = [...bills].sort(compareBillsAsc);
 
       const isCancelled = b => String(b.paymentStatus || '').toUpperCase().includes('CANCEL') ||
         String(b.paymentMethod || '').includes('ยกเลิก') ||
@@ -2029,8 +2053,8 @@
             <tr class="hover:bg-white/75 transition-colors cursor-pointer" onclick="openBillDetail(${b.rowIndex})">
               <td class="py-2 px-3 font-bold text-blue-900 whitespace-nowrap">${esc(b.billNo || '-')}</td>
               <td class="py-2 px-3 font-medium text-slate-800 whitespace-nowrap">${esc(b.plot || '-')}</td>
-              <td class="py-2 px-3 text-slate-600 whitespace-nowrap">${esc(b.docDate || b.billingDate || '-')}</td>
-              <td class="py-2 px-3 text-blue-700 whitespace-nowrap">${esc(b.paidDate || '-')}</td>
+              <td class="py-2 px-3 text-slate-600 whitespace-nowrap">${esc(fmtDisplayDate(b.docDate || b.billingDate))}</td>
+              <td class="py-2 px-3 text-blue-700 whitespace-nowrap">${esc(fmtDisplayDate(b.paidDate))}</td>
               <td class="py-2 px-3 text-slate-800">${esc(b.description || '-')}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap ${netCls}">${netVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} THB</td>
               <td class="py-2 px-3 text-center text-red-600 font-semibold whitespace-nowrap">${b.durationDays ? `- ${esc(b.durationDays)} -` : '-'}</td>
@@ -2221,17 +2245,18 @@
         return matchQ && matchSt && matchBst;
       });
 
+      const sortedBills = [...filtered].sort(compareBillsAsc);
       const tbody = document.getElementById('billsTableBody');
-      tbody.innerHTML = filtered.map(b => `
+      tbody.innerHTML = sortedBills.map(b => `
         <tr class="hover:bg-white/55 transition-colors">
-          <td class="py-2.5 px-3 font-bold text-blue-900">${esc(b.billNo || '-')}</td>
-          <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${esc(b.docDate || '-')}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-800">${esc(b.plot)}</td>
-          <td class="py-2.5 px-3 text-slate-700">${esc(b.customer)}</td>
-          <td class="py-2.5 px-3 text-slate-600 max-w-xs truncate">${esc(b.description)}</td>
-          <td class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${fmtTHB(b.netTotal)}</td>
-          <td class="py-2.5 px-3 text-center">${billingBadge(b.billingStatus)}</td>
-          <td class="py-2.5 px-3 text-center">${statusBadge(b.paymentStatus)}</td>
+          <td class="py-2 px-2.5 font-bold text-blue-900 whitespace-nowrap">${esc(b.billNo || '-')}</td>
+          <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${esc(fmtDisplayDate(b.docDate))}</td>
+          <td class="py-2 px-2.5 font-medium text-slate-800 whitespace-nowrap">${esc(b.plot)}</td>
+          <td class="py-2 px-2.5 text-slate-700 whitespace-nowrap max-w-[200px] truncate" title="${esc(b.customer)}">${esc(b.customer)}</td>
+          <td class="py-2 px-2.5 text-slate-600 max-w-[260px] truncate" title="${esc(b.description)}">${esc(b.description)}</td>
+          <td class="py-2 px-2.5 text-right font-bold text-slate-900 whitespace-nowrap">${fmtTHB(b.netTotal)}</td>
+          <td class="py-2 px-2.5 text-center whitespace-nowrap">${billingBadge(b.billingStatus)}</td>
+          <td class="py-2 px-2.5 text-center whitespace-nowrap">${statusBadge(b.paymentStatus)}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
             <button type="button" onclick="openBillDetail(${b.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700">${t.viewBtn}</button>
             <button type="button" onclick="openIssueBillModal(${b.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700">${t.issueBillBtn}</button>
@@ -2250,11 +2275,11 @@
 
       document.getElementById('expensesTableBody').innerHTML = filtered.map(e => `
         <tr class="hover:bg-white/55 transition-colors">
-          <td class="py-2.5 px-3 font-bold text-blue-900">${esc(e.billRef || '-')}</td>
-          <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${esc(e.payDate || '-')}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-800">${esc(e.plot)}</td>
-          <td class="py-2.5 px-3 text-slate-700"><div class="font-semibold">${esc(e.vendor)}</div><div class="text-xs text-slate-500">${esc(e.title)}</div></td>
-          <td class="py-2.5 px-3 text-slate-600">${esc(e.requester)}</td>
+          <td class="py-2 px-2.5 font-bold text-blue-900 whitespace-nowrap">${esc(e.billRef || '-')}</td>
+          <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${esc(fmtDisplayDate(e.payDate))}</td>
+          <td class="py-2 px-2.5 font-medium text-slate-800 whitespace-nowrap">${esc(e.plot)}</td>
+          <td class="py-2 px-2.5 text-slate-700 max-w-[260px]"><div class="font-semibold truncate">${esc(e.vendor)}</div><div class="text-xs text-slate-500 truncate">${esc(e.title)}</div></td>
+          <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap">${esc(e.requester)}</td>
           <td class="py-2.5 px-3 text-right font-bold text-indigo-700 whitespace-nowrap">${fmtTHB(e.totalExpense)}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
             ${state.isAdmin ? `<button type="button" onclick="openExpenseEditor(${e.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-700">${t.editBtn}</button>` : ''}
@@ -3439,13 +3464,15 @@
         activeSsMenu = null;
       }
       if (activeSsOwner) {
-        syncSearchableInputLabel(activeSsOwner);
+        const prev = activeSsOwner;
         activeSsOwner = null;
+        syncSearchableInputLabel(prev, true);
       }
     }
 
-    function syncSearchableInputLabel(sel) {
+    function syncSearchableInputLabel(sel, force = false) {
       if (!sel || !sel._ssInput) return;
+      if (!force && (activeSsOwner === sel || document.activeElement === sel._ssInput)) return;
       const opt = sel.options[sel.selectedIndex];
       sel._ssInput.value = opt ? opt.textContent : '';
     }
@@ -3470,7 +3497,12 @@
       }
 
       const q = String(filterText || '').trim().toLowerCase();
-      const opts = Array.from(sel.options).filter(o => !q || o.textContent.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+      const keywords = q ? q.split(/\s+/).filter(Boolean) : [];
+      const opts = Array.from(sel.options).filter(o => {
+        if (!keywords.length) return true;
+        const hay = (o.textContent + ' ' + o.value).toLowerCase();
+        return keywords.every(kw => hay.includes(kw));
+      });
 
       if (!opts.length) {
         const empty = document.createElement('div');
