@@ -195,6 +195,20 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
+      #printBillArea.print-a4-portrait {
+        padding: 10px 14px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #printBillArea.print-a4-portrait table {
+        page-break-inside: avoid !important;
+      }
+      #printBillArea.print-a4-portrait tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
       .no-print { display: none !important; }
     }
   </style>
@@ -214,24 +228,33 @@
         <div class="flex items-center justify-between gap-2">
           <div class="tpk-logo-frame rounded-2xl px-3 py-2 flex items-center gap-2.5 flex-1">
             <img id="tpkBrandLogoImg" alt="THIPAKORN CONSTRUCTION" class="hidden w-12 h-11 rounded-xl object-cover shadow-sm border border-white/80 shrink-0" />
-            <svg id="tpkFallbackSvg" width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TPK THIPAKORN CONSTRUCTION Logo" class="shrink-0">
+            <svg id="tpkFallbackSvg" width="48" height="42" viewBox="0 0 96 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TPK THIPAKORN CONSTRUCTION Logo" class="shrink-0 rounded-xl shadow-sm border border-slate-300/70">
               <defs>
-                <linearGradient id="tpkMetalBlue" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#8ec5fc" />
-                  <stop offset="35%" stop-color="#2575fc" />
-                  <stop offset="70%" stop-color="#113c7a" />
-                  <stop offset="100%" stop-color="#5ca4ff" />
+                <linearGradient id="tpkBg" x1="0" y1="0" x2="96" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f2547" />
+                  <stop offset="48%" stop-color="#1e3a5f" />
+                  <stop offset="100%" stop-color="#2c5282" />
                 </linearGradient>
-                <linearGradient id="tpkSilver" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="50%" stop-color="#dbeafe" />
-                  <stop offset="100%" stop-color="#93c5fd" />
+                <linearGradient id="tpkChrome" x1="0" y1="8" x2="96" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="32%" stop-color="#94a3b8" />
+                  <stop offset="50%" stop-color="#ffffff" />
+                  <stop offset="72%" stop-color="#64748b" />
+                  <stop offset="100%" stop-color="#e2e8f0" />
+                </linearGradient>
+                <linearGradient id="tpkSkyline" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0.85" />
                 </linearGradient>
               </defs>
-              <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#tpkMetalBlue)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
-              <path d="M11 16H37V20.5H26.5V35H21.5V20.5H11V16Z" fill="url(#tpkSilver)" />
-              <path d="M14 25L24 11L34 25" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" />
-              <circle cx="36" cy="34" r="3" fill="#e0f2fe" />
+              <rect width="96" height="64" rx="12" fill="url(#tpkBg)" />
+              <ellipse cx="48" cy="28" rx="36" ry="18" fill="none" stroke="rgba(226,232,240,0.18)" stroke-width="1" />
+              <line x1="12" y1="28" x2="84" y2="28" stroke="rgba(226,232,240,0.14)" stroke-width="0.8" />
+              <rect x="0" y="38" width="96" height="26" fill="url(#tpkSkyline)" />
+              <path d="M10 42V29H15V42M18 42V22H24V42M28 42V26H33V42M63 42V24H69V42M73 42V19H78V42M81 42V31H86V42" stroke="rgba(186,230,253,0.22)" stroke-width="1.2" />
+              <text x="48" y="37" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="1" fill="url(#tpkChrome)" stroke="#0f172a" stroke-width="0.9">TPK</text>
+              <path d="M22 14L44 26L68 13" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-linecap="round" />
+              <text x="48" y="53" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="6.4" letter-spacing="0.9" fill="#e2e8f0">THIPAKORN</text>
             </svg>
             <div class="leading-tight">
               <div class="text-sm font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-800 to-sky-600 bg-clip-text text-transparent">
@@ -250,7 +273,10 @@
             <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-extrabold text-xs flex items-center justify-center shrink-0">TPK</div>
             <div class="min-w-0">
               <div class="text-[10px] text-slate-400 font-semibold uppercase" data-i18n="workspaceLabel">ฐานข้อมูล</div>
-              <div id="syncLabel" class="text-xs font-bold text-slate-800 truncate" data-i18n="syncing">กำลังซิงค์...</div>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="syncInlineDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 shadow-sm"></span>
+                <div id="syncLabel" class="text-xs font-bold text-slate-800 truncate" data-i18n="syncing">กำลังซิงค์...</div>
+              </div>
             </div>
           </div>
           <button id="btnSyncNow" type="button" class="glass-btn rounded-xl p-2 text-blue-700 shrink-0" title="Sync">
@@ -322,9 +348,10 @@
             <span id="adminBtnLabel" data-i18n="adminLogin">ผู้สร้างระบบ (หลังบ้าน)</span>
           </button>
 
-          <button id="btnManageFrontAdmins" type="button" class="hidden admin-only w-full glass-btn rounded-xl px-2.5 py-1.5 text-xs font-semibold text-indigo-700 flex items-center justify-center gap-1">
+          <button id="btnManageFrontAdmins" type="button" class="hidden admin-only w-full glass-btn rounded-xl px-2.5 py-1.5 text-xs font-semibold text-indigo-700 flex items-center justify-center gap-1.5">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
             <span data-i18n="manageFrontAdmins">จัดการแอดมินหน้าบ้าน</span>
+            <span id="pendingAdminsBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white leading-none">0</span>
           </button>
 
           <div class="flex gap-1.5">
@@ -405,8 +432,8 @@
       <main id="mainViews" class="space-y-5 flex-1">
         <!-- 1. DASHBOARD VIEW -->
         <section id="view-dashboard" class="space-y-5">
-          <!-- 4 KPI Cards with decorative curve -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- 4 KPI Cards with decorative curve (Internal insight: hidden for guests) -->
+          <div class="front-or-admin hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="glass-card p-5 overflow-hidden space-y-2">
               <svg class="kpi-wave" viewBox="0 0 120 70" fill="none"><path d="M10 65C40 20 75 55 115 10" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/></svg>
               <div class="flex items-center justify-between">
@@ -862,6 +889,7 @@
           <label class="text-xs font-semibold text-slate-700">รหัสผ่าน / PIN</label>
           <input id="flPin" type="password" required autocomplete="current-password" class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1" placeholder="••••" />
         </div>
+        <div id="flStatusMsg" class="hidden rounded-xl p-2.5 text-xs font-semibold border"></div>
         <p id="flErrorMsg" class="text-xs text-rose-600 hidden"></p>
         <button type="submit" class="glass-btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">เข้าสู่ระบบแอดมินหน้าบ้าน</button>
       </form>
@@ -885,8 +913,9 @@
             <input id="frPinConfirm" type="password" required minlength="4" class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1" placeholder="••••" />
           </div>
         </div>
+        <div id="frStatusMsg" class="hidden rounded-xl p-2.5 text-xs font-semibold border"></div>
         <p id="frErrorMsg" class="text-xs text-rose-600 hidden"></p>
-        <button type="submit" class="glass-btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">ลงทะเบียน & เข้าสู่ระบบ</button>
+        <button type="submit" class="glass-btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">ส่งคำขอลงทะเบียน (รออนุมัติ)</button>
       </form>
     </div>
   </div>
@@ -1418,21 +1447,24 @@
 
     function setSyncState(mode) {
       const dot = document.getElementById('syncDot');
+      const inlineDot = document.getElementById('syncInlineDot');
       const lbl = document.getElementById('syncLabel');
       const t = I18N[state.lang];
+      let cls = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+      let txt = t.syncError;
       if (mode === 'syncing') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0';
-        lbl.textContent = t.syncing;
+        cls = 'w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0';
+        txt = t.syncing;
       } else if (mode === 'live') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-        lbl.textContent = t.syncedLive;
+        cls = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        txt = t.syncedLive;
       } else if (mode === 'demo') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        lbl.textContent = t.syncedDemo;
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-        lbl.textContent = t.syncError;
+        cls = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        txt = t.syncedDemo;
       }
+      if (dot) dot.className = cls;
+      if (inlineDot) inlineDot.className = cls;
+      if (lbl) lbl.textContent = txt;
     }
 
     // =========================================================================
@@ -1479,6 +1511,10 @@
       const fR = document.getElementById('formFrontRegister');
       document.getElementById('flErrorMsg').classList.add('hidden');
       document.getElementById('frErrorMsg').classList.add('hidden');
+      const flSt = document.getElementById('flStatusMsg');
+      const frSt = document.getElementById('frStatusMsg');
+      if (flSt) flSt.classList.add('hidden');
+      if (frSt) frSt.classList.add('hidden');
 
       if (mode === 'register') {
         fL.classList.add('hidden');
@@ -1528,6 +1564,7 @@
         btnMgr.classList.remove('hidden');
         btnChg.classList.remove('hidden');
         btnOut.classList.remove('hidden');
+        refreshPendingAdminBadge();
       } else if (state.role === 'front_admin' && state.frontUser) {
         accTitle.textContent = state.frontUser.displayName || state.frontUser.username;
         accAvatar.textContent = (state.frontUser.displayName || state.frontUser.username || 'F').charAt(0).toUpperCase();
@@ -1559,6 +1596,39 @@
       renderAll();
     }
 
+    function formatAdminActivity(iso) {
+      if (!iso) return { online: false, label: state.lang === 'th' ? 'ยังไม่เคยเข้าใช้งาน' : 'Never logged in' };
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return { online: false, label: String(iso).slice(0, 10) };
+      const diffMin = Math.floor((Date.now() - dt.getTime()) / 60000);
+      if (diffMin <= 15) return { online: true, label: state.lang === 'th' ? 'ออนไลน์ / ใช้งานล่าสุด' : 'Online / Active recently' };
+      if (diffMin < 60) return { online: false, label: state.lang === 'th' ? `ใช้งานเมื่อ ${diffMin} นาทีที่แล้ว` : `Active ${diffMin}m ago` };
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return { online: false, label: state.lang === 'th' ? `ใช้งานเมื่อ ${diffHr} ชม. ที่แล้ว` : `Active ${diffHr}h ago` };
+      return { online: false, label: (state.lang === 'th' ? 'เข้าใช้ล่าสุด: ' : 'Last seen: ') + fmtDisplayDate(iso.slice(0, 10)) };
+    }
+
+    async function refreshPendingAdminBadge() {
+      const badge = document.getElementById('pendingAdminsBadge');
+      if (!badge || !state.isAdmin) {
+        if (badge) badge.classList.add('hidden');
+        return;
+      }
+      try {
+        const res = await callGas('listFrontAdmins', { pin: state.adminPin });
+        const list = res._demo ? state.demoFrontAdmins : (res.ok ? (res.admins || []) : []);
+        const pendingCount = list.filter(a => (a.status || 'approved') === 'pending').length;
+        if (pendingCount > 0) {
+          badge.textContent = pendingCount;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      } catch (e) {
+        badge.classList.add('hidden');
+      }
+    }
+
     async function openFrontAdminManager() {
       if (!state.isAdmin) return;
       document.getElementById('modalGenericTitle').textContent = state.lang === 'th' ? 'จัดการบัญชีแอดมินหน้าบ้าน (ผู้สร้างระบบ)' : 'Manage Front Admins';
@@ -1569,7 +1639,15 @@
       try {
         const res = await callGas('listFrontAdmins', { pin: state.adminPin });
         if (res._demo) {
-          admins = state.demoFrontAdmins.map(u => ({ username: u.username, displayName: u.displayName, createdAt: u.createdAt }));
+          admins = state.demoFrontAdmins.map(u => ({
+            username: u.username,
+            displayName: u.displayName,
+            status: u.status || 'approved',
+            createdAt: u.createdAt,
+            approvedAt: u.approvedAt || '',
+            lastLoginAt: u.lastLoginAt || '',
+            lastSeenAt: u.lastSeenAt || ''
+          }));
         } else if (res.ok) {
           admins = res.admins || [];
         }
@@ -1577,23 +1655,63 @@
         admins = [];
       }
 
+      const pendingCount = admins.filter(a => (a.status || 'approved') === 'pending').length;
+      const badge = document.getElementById('pendingAdminsBadge');
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+
       document.getElementById('modalGenericBody').innerHTML = `
         <div class="space-y-3">
-          <p class="text-xs text-slate-600">${state.lang === 'th' ? `แอดมินหน้าบ้านที่ลงทะเบียนไว้ทั้งหมด (${admins.length} คน) — สามารถสร้างและพิมพ์บิลได้เฉพาะงานหน้าบ้าน` : `Registered Front Admins (${admins.length})`}</p>
-          <div class="space-y-2 max-h-64 overflow-y-auto scrollbar-thin">
-            ${admins.length ? admins.map(a => `
-              <div class="glass-input rounded-xl p-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-slate-800 truncate">${esc(a.displayName)} <span class="text-blue-600">(@${esc(a.username)})</span></div>
-                  <div class="text-[10px] text-slate-400">${esc(String(a.createdAt || '').slice(0, 10))}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-600">${state.lang === 'th' ? `แอดมินหน้าบ้านทั้งหมด (${admins.length} คน)` : `Total Front Admins (${admins.length})`}</span>
+            ${pendingCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${state.lang === 'th' ? `รออนุมัติ ${pendingCount} คน` : `${pendingCount} Pending`}</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">${state.lang === 'th' ? 'อนุมัติครบแล้ว' : 'All Approved'}</span>`}
+          </div>
+          <div class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin">
+            ${admins.length ? admins.map(a => {
+              const isPending = (a.status || 'approved') === 'pending';
+              const act = formatAdminActivity(a.lastSeenAt || a.lastLoginAt);
+              return `
+                <div class="glass-input rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 ${isPending ? 'border border-amber-300 bg-amber-50/40' : ''}">
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="w-2 h-2 rounded-full shrink-0 ${act.online ? 'bg-emerald-500 animate-pulse' : (isPending ? 'bg-amber-400' : 'bg-slate-300')}"></span>
+                      <span class="text-xs font-bold text-slate-800 truncate">${esc(a.displayName)} <span class="text-blue-600">(@${esc(a.username)})</span></span>
+                      ${isPending
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap">${state.lang === 'th' ? 'อยู่ระหว่างการรออนุมัติ' : 'Pending Approval'}</span>`
+                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">${state.lang === 'th' ? 'อนุมัติแล้ว' : 'Approved'}</span>`}
+                    </div>
+                    <div class="text-[10px] text-slate-500 pl-3.5">${esc(act.label)} · ${state.lang === 'th' ? 'สมัคร:' : 'Joined:'} ${esc(fmtDisplayDate(String(a.createdAt || '').slice(0, 10)))}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${isPending ? `<button type="button" onclick="approveFrontAdminUser('${esc(a.username)}')" class="glass-btn-primary rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap">${state.lang === 'th' ? 'อนุมัติ' : 'Approve'}</button>` : ''}
+                    <button type="button" onclick="removeFrontAdminUser('${esc(a.username)}')" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-600 whitespace-nowrap">${state.lang === 'th' ? 'ลบสิทธิ์' : 'Remove'}</button>
+                  </div>
                 </div>
-                <button type="button" onclick="removeFrontAdminUser('${esc(a.username)}')" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-600 shrink-0">${state.lang === 'th' ? 'ลบสิทธิ์' : 'Remove'}</button>
-              </div>
-            `).join('') : `<div class="text-center text-xs text-slate-400 py-4">${state.lang === 'th' ? 'ยังไม่มีแอดมินหน้าบ้านลงทะเบียน' : 'No registered Front Admins yet'}</div>`}
+              `;
+            }).join('') : `<div class="text-center text-xs text-slate-400 py-4">${state.lang === 'th' ? 'ยังไม่มีแอดมินหน้าบ้านลงทะเบียน' : 'No registered Front Admins yet'}</div>`}
           </div>
         </div>
       `;
     }
+
+    window.approveFrontAdminUser = async function (username) {
+      if (!state.isAdmin) return;
+      const res = await callGas('approveFrontAdmin', { pin: state.adminPin, username });
+      if (res._demo) {
+        const idx = state.demoFrontAdmins.findIndex(u => u.username === username);
+        if (idx >= 0) {
+          state.demoFrontAdmins[idx].status = 'approved';
+          state.demoFrontAdmins[idx].approvedAt = new Date().toISOString();
+        }
+      } else if (!res.ok) {
+        showToast(res.error || 'Approve failed');
+        return;
+      }
+      showToast(state.lang === 'th' ? `อนุมัติแอดมิน @${username} เรียบร้อยแล้ว` : `Approved @${username}`);
+      openFrontAdminManager();
+    };
 
     window.removeFrontAdminUser = async function (username) {
       if (!state.isAdmin) return;
@@ -2067,6 +2185,35 @@
         : `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-sm">${esc(t.noMatchingBills)}</td></tr>`;
     }
 
+    function triggerPortraitA4Print() {
+      const styleEl = document.getElementById('dynamicPrintPageStyle');
+      if (styleEl) styleEl.textContent = '@page { size: A4 portrait; margin: 6mm; }';
+
+      const area = document.getElementById('printBillArea');
+      if (area) {
+        area.style.zoom = '';
+        area.classList.add('print-a4-portrait');
+        // Printable height of A4 portrait (297mm - 12mm margins = 285mm ~ 1077px at 96dpi)
+        const maxH = 1040;
+        if (area.scrollHeight > maxH) {
+          const z = Math.max(0.55, Math.min(1, maxH / area.scrollHeight));
+          area.style.zoom = z.toFixed(3);
+        }
+      }
+
+      const cleanup = () => {
+        if (area) {
+          area.style.zoom = '';
+          area.classList.remove('print-a4-portrait');
+        }
+        if (styleEl) styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1500);
+    }
+
     function triggerLandscapePrint() {
       const styleEl = document.getElementById('dynamicPrintPageStyle');
       if (styleEl) styleEl.textContent = '@page { size: A4 landscape; margin: 6mm; }';
@@ -2385,8 +2532,9 @@
           <span class="text-xs text-slate-500">${esc(b.paymentMethod || '-')} ${b.paidDate ? '(' + esc(b.paidDate) + ')' : ''} | ${b.billingStatus === 'BILLED' ? (state.lang === 'th' ? 'วางบิลแล้ว' : 'Billed') : (state.lang === 'th' ? 'ยังไม่วางบิล' : 'Unbilled')}</span>
           <div class="flex items-center gap-2">
             <span class="text-base font-extrabold text-blue-900 mr-2">NET: ${fmtTHB(b.netTotal)}</span>
-            <button type="button" onclick="openIssueBillModal(${b.rowIndex})" class="glass-btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold">${state.lang === 'th' ? 'ออกบิล / พิมพ์' : 'Issue / Print Bill'}</button>
-            ${b.paymentStatus === 'PAID' ? `<button type="button" onclick="openReceiptModal(${b.rowIndex})" class="glass-btn rounded-xl px-3.5 py-2 text-xs font-semibold text-indigo-700">${state.lang === 'th' ? 'ออกใบเสร็จรับเงิน' : 'Issue Receipt'}</button>` : ''}
+            <button type="button" onclick="openIssueBillModal(${b.rowIndex}, 'invoice')" class="glass-btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold">${state.lang === 'th' ? 'ใบวางบิล (A4)' : 'Invoice (A4)'}</button>
+            <button type="button" onclick="openIssueBillModal(${b.rowIndex}, 'quotation')" class="glass-btn rounded-xl px-3.5 py-2 text-xs font-semibold text-sky-700">${state.lang === 'th' ? 'ใบเสนอราคา (A4)' : 'Quotation (A4)'}</button>
+            ${b.paymentStatus === 'PAID' ? `<button type="button" onclick="openReceiptModal(${b.rowIndex})" class="glass-btn rounded-xl px-3.5 py-2 text-xs font-semibold text-emerald-700">${state.lang === 'th' ? 'ใบเสร็จรับเงิน (A4)' : 'Receipt (A4)'}</button>` : ''}
             ${state.isAdmin ? `<button type="button" onclick="openBillEditor(${b.rowIndex})" class="glass-btn rounded-xl px-3.5 py-2 text-xs font-semibold text-amber-700">${state.lang === 'th' ? 'แก้ไข' : 'Edit'}</button>` : ''}
           </div>
         </div>
@@ -2394,73 +2542,89 @@
       document.getElementById('modalBill').classList.remove('hidden');
     };
 
-    window.openIssueBillModal = function (rowIndex) {
-      if (!canFrontWork()) { requireFrontRole(() => openIssueBillModal(rowIndex)); return; }
+    window.openIssueBillModal = function (rowIndex, docType = 'invoice') {
+      if (!canFrontWork()) { requireFrontRole(() => openIssueBillModal(rowIndex, docType)); return; }
       const b = state.bills.find(x => x.rowIndex === rowIndex);
       if (!b) return;
+      const isQuote = docType === 'quotation';
       const custObj = state.customers.find(c => c.plotName === b.plot || c.ownerName === b.customer) || {};
+      const accentBorder = isQuote ? 'border-sky-800' : 'border-blue-900';
+      const accentText = isQuote ? 'text-sky-900' : 'text-blue-900';
+      const accentHead = isQuote ? 'bg-sky-800' : 'bg-blue-900';
+      const accentFoot = isQuote ? 'bg-sky-50 text-sky-950' : 'bg-blue-50 text-blue-950';
+      const docTitleTh = isQuote ? 'ใบเสนอราคา' : 'ใบวางบิล / ใบแจ้งหนี้';
+      const docTitleEn = isQuote ? 'QUOTATION' : 'BILLING STATEMENT / INVOICE';
+      const rawDate = isQuote ? (b.docDate || new Date().toISOString().slice(0, 10)) : (b.billingDate || b.docDate || new Date().toISOString().slice(0, 10));
       const itemRows = (b.items && b.items.length ? b.items : [{ name: b.description || '-', unit: 'Lot', qty: 1, matCost: 0, svcCost: b.netTotal, total: b.netTotal }])
         .map((it, idx) => `
           <tr class="border-b border-slate-200">
-            <td class="py-2 px-2 text-center">${idx + 1}</td>
-            <td class="py-2 px-2">${esc(it.name)}</td>
-            <td class="py-2 px-2 text-center">${esc(it.unit)}</td>
-            <td class="py-2 px-2 text-right">${Number(it.qty || 1).toLocaleString('en-US')}</td>
-            <td class="py-2 px-2 text-right">${fmtTHB(it.matCost)}</td>
-            <td class="py-2 px-2 text-right">${fmtTHB(it.svcCost)}</td>
-            <td class="py-2 px-2 text-right font-semibold">${fmtTHB(it.total)}</td>
+            <td class="py-1.5 px-2 text-center">${idx + 1}</td>
+            <td class="py-1.5 px-2">${esc(it.name)}</td>
+            <td class="py-1.5 px-2 text-center">${esc(it.unit)}</td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap">${Number(it.qty || 1).toLocaleString('en-US')}</td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap">${fmtTHB(it.matCost)}</td>
+            <td class="py-1.5 px-2 text-right whitespace-nowrap">${fmtTHB(it.svcCost)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold whitespace-nowrap">${fmtTHB(it.total)}</td>
           </tr>
         `).join('');
 
-      document.getElementById('modalBillTitle').textContent = state.lang === 'th' ? `ออกใบวางบิล / แจ้งหนี้ (${b.billNo})` : `Issue Billing Statement (${b.billNo})`;
+      document.getElementById('modalBillTitle').textContent = state.lang === 'th' ? `${docTitleTh} (${b.billNo || '-'})` : `${docTitleEn} (${b.billNo || '-'})`;
       document.getElementById('modalBillBody').innerHTML = `
-        <div id="printBillArea" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 text-slate-900 space-y-4 shadow-sm">
-          <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 border-blue-900 pb-4">
+        <div class="no-print flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-200">
+          <button type="button" onclick="openIssueBillModal(${b.rowIndex}, 'invoice')" class="rounded-xl px-3 py-1.5 text-xs font-bold ${!isQuote ? 'bg-blue-900 text-white shadow-sm' : 'glass-btn text-slate-700'}">ใบวางบิล</button>
+          <button type="button" onclick="openIssueBillModal(${b.rowIndex}, 'quotation')" class="rounded-xl px-3 py-1.5 text-xs font-bold ${isQuote ? 'bg-sky-700 text-white shadow-sm' : 'glass-btn text-slate-700'}">ใบเสนอราคา</button>
+          <button type="button" onclick="openReceiptModal(${b.rowIndex})" class="rounded-xl px-3 py-1.5 text-xs font-bold glass-btn text-emerald-700">ใบเสร็จรับเงิน</button>
+          <span class="ml-auto text-[11px] text-slate-400">ขนาดกระดาษ: A4 แนวตั้ง (พอดี 1 หน้า)</span>
+        </div>
+
+        <div id="printBillArea" class="print-a4-portrait bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 text-slate-900 space-y-3.5 shadow-sm">
+          <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 ${accentBorder} pb-3">
             <div>
               <div class="text-base sm:text-lg font-extrabold text-blue-950">ห้างหุ้นส่วนจำกัด ธิพากร การก่อสร้าง</div>
               <div class="text-xs font-bold text-blue-800">Thipakorn Construction Limited Partnership</div>
-              <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Tharang, Bangkhen, Bangkok 10230</div>
+              <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Ram Inthra Road, Tharang Subdistrict, Bangkhen District, Bangkok 10230, Thailand</div>
               <div class="text-[11px] text-slate-600">Tel: +66 2 509 4063, +66 81 624 0823 | Tax ID: 0 1035 47012 42 1</div>
             </div>
-            <div class="text-right">
-              <div class="text-sm sm:text-base font-extrabold text-blue-900 uppercase">ใบวางบิล / ใบแจ้งหนี้</div>
-              <div class="text-xs font-bold text-slate-600">BILLING STATEMENT / INVOICE</div>
-              <div class="mt-2 text-xs"><b>Doc No:</b> ${esc(b.billNo || '-')}</div>
-              <div class="text-xs"><b>Date:</b> ${esc(b.billingDate || b.docDate || new Date().toISOString().slice(0, 10))}</div>
+            <div class="text-right shrink-0">
+              <div class="text-sm sm:text-base font-extrabold ${accentText} uppercase">${docTitleTh}</div>
+              <div class="text-xs font-bold text-slate-600">${docTitleEn}</div>
+              <div class="mt-1.5 text-xs"><b>Doc No:</b> ${esc(b.billNo || '-')}</div>
+              <div class="text-xs"><b>Date:</b> ${esc(fmtDisplayDate(rawDate))}</div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
-            <div>
-              <div><span class="text-slate-500">To / ลูกค้า:</span> <b>${esc(b.customer)}</b></div>
-              <div><span class="text-slate-500">Plot / แปลง:</span> <b>${esc(b.plot)}</b></div>
+            <div class="space-y-0.5">
+              <div><span class="text-slate-500">To / ลูกค้า:</span> <b>${esc(b.customer || '-')}</b></div>
+              <div><span class="text-slate-500">Plot / แปลง:</span> <b>${esc(b.plot || '-')}</b></div>
               ${custObj.phone ? `<div><span class="text-slate-500">Tel:</span> ${esc(custObj.phone)}</div>` : ''}
+              ${custObj.email ? `<div><span class="text-slate-500">Email:</span> ${esc(custObj.email)}</div>` : ''}
             </div>
-            <div>
+            <div class="space-y-0.5">
               <div><span class="text-slate-500">Subject / เรื่อง:</span> ${esc(b.description || '-')}</div>
-              <div><span class="text-slate-500">Duration:</span> ${esc(b.durationDays || '-')} Days</div>
-              <div><span class="text-slate-500">Status:</span> ${b.billingStatus === 'BILLED' ? 'BILLED' : 'DRAFT'} / ${esc(b.paymentStatus)}</div>
+              <div><span class="text-slate-500">Duration / ระยะเวลา:</span> ${esc(b.durationDays || '-')} Days</div>
+              <div><span class="text-slate-500">Status / สถานะ:</span> ${isQuote ? (state.lang === 'th' ? 'เสนอราคา' : 'QUOTATION') : `${b.billingStatus === 'BILLED' ? 'BILLED' : 'DRAFT'} / ${esc(b.paymentStatus)}`}</div>
             </div>
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border border-slate-200">
+            <table class="w-full text-[11px] border-collapse border border-slate-200">
               <thead>
-                <tr class="bg-blue-900 text-white">
-                  <th class="py-2 px-2 text-center">No.</th>
-                  <th class="py-2 px-2 text-left">Description / รายการ</th>
-                  <th class="py-2 px-2 text-center">Unit</th>
-                  <th class="py-2 px-2 text-right">Qty</th>
-                  <th class="py-2 px-2 text-right">Equipment</th>
-                  <th class="py-2 px-2 text-right">Service</th>
-                  <th class="py-2 px-2 text-right">Amount</th>
+                <tr class="${accentHead} text-white">
+                  <th class="py-1.5 px-2 text-center">No.</th>
+                  <th class="py-1.5 px-2 text-left">Description / รายการ</th>
+                  <th class="py-1.5 px-2 text-center">Unit</th>
+                  <th class="py-1.5 px-2 text-right">Qty</th>
+                  <th class="py-1.5 px-2 text-right">Equipment</th>
+                  <th class="py-1.5 px-2 text-right">Service</th>
+                  <th class="py-1.5 px-2 text-right">Amount</th>
                 </tr>
               </thead>
               <tbody>${itemRows}</tbody>
               <tfoot>
-                <tr class="bg-blue-50 font-extrabold text-blue-950">
-                  <td colspan="6" class="py-2.5 px-3 text-right">Grand Total (NET) / รวมทั้งสิ้น</td>
-                  <td class="py-2.5 px-3 text-right text-sm">${fmtTHB(b.netTotal)}</td>
+                <tr class="${accentFoot} font-extrabold">
+                  <td colspan="6" class="py-2 px-3 text-right">Grand Total (NET) / รวมทั้งสิ้น</td>
+                  <td class="py-2 px-3 text-right text-sm whitespace-nowrap">${fmtTHB(b.netTotal)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -2468,28 +2632,29 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-[11px] text-slate-600 border-t border-slate-200">
             <div class="space-y-0.5">
-              <div class="font-bold text-slate-800">PAYMENT / ช่องทางชำระเงิน</div>
+              <div class="font-bold text-slate-800">${isQuote ? 'TERMS & PAYMENT / เงื่อนไขและช่องทางชำระเงิน' : 'PAYMENT / ช่องทางชำระเงิน'}</div>
               <div>Siam Commercial Bank (SCB): 171-2-42578-8 (Phusit Laosakul)</div>
               <div>Bangkok Bank (BBL): 865-0-04489-7 (Phusit Laosakul)</div>
+              ${isQuote ? `<div class="text-slate-500">Validity: 30 days from quotation date</div>` : ''}
               ${b.remark ? `<div class="text-amber-700 pt-1">Remark: ${esc(b.remark)}</div>` : ''}
             </div>
-            <div class="grid grid-cols-2 gap-4 text-center pt-4">
+            <div class="grid grid-cols-2 gap-4 text-center pt-5">
               <div>
                 <div class="border-b border-slate-400 h-6"></div>
-                <div class="mt-1 font-semibold">Billing Recipient / ผู้รับวางบิล</div>
+                <div class="mt-1 font-semibold">${isQuote ? 'Customer Approval / ผู้อนุมัติ' : 'Billing Recipient / ผู้รับวางบิล'}</div>
               </div>
               <div>
                 <div class="border-b border-slate-400 h-6"></div>
-                <div class="mt-1 font-semibold">Mr. Phusit Laosakul / ผู้เสนอราคา</div>
+                <div class="mt-1 font-semibold">Mr. Phusit Laosakul / ${isQuote ? 'ผู้เสนอราคา' : 'ผู้วางบิล'}</div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="no-print flex flex-wrap justify-end gap-2 pt-2">
-          ${state.isAdmin && b.billingStatus !== 'BILLED' ? `<button type="button" id="btnMarkAsBilled" class="glass-btn rounded-xl px-4 py-2 text-xs font-semibold text-emerald-700">${state.lang === 'th' ? 'ยืนยันออกบิล (Mark as Billed)' : 'Confirm Issue (Mark Billed)'}</button>` : ''}
-          <button type="button" onclick="window.print()" class="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
-            <span>${state.lang === 'th' ? 'พิมพ์ / บันทึก PDF' : 'Print / Save PDF'}</span>
+          ${!isQuote && state.isAdmin && b.billingStatus !== 'BILLED' ? `<button type="button" id="btnMarkAsBilled" class="glass-btn rounded-xl px-4 py-2 text-xs font-semibold text-emerald-700">${state.lang === 'th' ? 'ยืนยันออกบิล (Mark as Billed)' : 'Confirm Issue (Mark Billed)'}</button>` : ''}
+          <button type="button" onclick="triggerPortraitA4Print()" class="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <span>${state.lang === 'th' ? `พิมพ์ / บันทึก PDF (${docTitleTh} A4)` : `Print / Save PDF (${docTitleEn} A4)`}</span>
           </button>
         </div>
       `;
@@ -2503,7 +2668,7 @@
             billingDate: new Date().toISOString().slice(0, 10)
           });
           await saveRecord('saveBill', 'bills', updated);
-          openIssueBillModal(updated.rowIndex);
+          openIssueBillModal(updated.rowIndex, 'invoice');
         });
       }
     };
@@ -2541,20 +2706,27 @@
 
       document.getElementById('modalBillTitle').textContent = state.lang === 'th' ? `ใบเสร็จรับเงิน (${receiptNo})` : `Official Receipt (${receiptNo})`;
       document.getElementById('modalBillBody').innerHTML = `
-        <div id="printBillArea" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 text-slate-900 space-y-4 shadow-sm relative overflow-hidden">
-          <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 border-emerald-700 pb-4">
+        <div class="no-print flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-200">
+          <button type="button" onclick="openIssueBillModal(${b.rowIndex}, 'invoice')" class="rounded-xl px-3 py-1.5 text-xs font-bold glass-btn text-slate-700">ใบวางบิล</button>
+          <button type="button" onclick="openIssueBillModal(${b.rowIndex}, 'quotation')" class="rounded-xl px-3 py-1.5 text-xs font-bold glass-btn text-slate-700">ใบเสนอราคา</button>
+          <button type="button" onclick="openReceiptModal(${b.rowIndex})" class="rounded-xl px-3 py-1.5 text-xs font-bold bg-emerald-700 text-white shadow-sm">ใบเสร็จรับเงิน</button>
+          <span class="ml-auto text-[11px] text-slate-400">ขนาดกระดาษ: A4 แนวตั้ง (พอดี 1 หน้า)</span>
+        </div>
+
+        <div id="printBillArea" class="print-a4-portrait bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 text-slate-900 space-y-3.5 shadow-sm relative overflow-hidden">
+          <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 border-emerald-700 pb-3">
             <div>
               <div class="text-base sm:text-lg font-extrabold text-slate-900">ห้างหุ้นส่วนจำกัด ธิพากร การก่อสร้าง</div>
               <div class="text-xs font-bold text-emerald-800">Thipakorn Construction Limited Partnership</div>
-              <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Tharang, Bangkhen, Bangkok 10230</div>
+              <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Ram Inthra Road, Tharang Subdistrict, Bangkhen District, Bangkok 10230, Thailand</div>
               <div class="text-[11px] text-slate-600">Tel: +66 2 509 4063, +66 81 624 0823 | Tax ID: 0 1035 47012 42 1</div>
             </div>
-            <div class="text-right">
-              <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold mb-1">PAID / ชำระเงินแล้ว</div>
+            <div class="text-right shrink-0">
+              <div class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold mb-1">PAID / ชำระเงินแล้ว</div>
               <div class="text-sm sm:text-base font-extrabold text-emerald-900 uppercase">ใบเสร็จรับเงิน</div>
               <div class="text-xs font-bold text-slate-600">OFFICIAL RECEIPT</div>
-              <div class="mt-2 text-xs"><b>Receipt No:</b> ${esc(receiptNo)}</div>
-              <div class="text-xs"><b>Paid Date:</b> ${esc(paidDate)}</div>
+              <div class="mt-1.5 text-xs"><b>Receipt No:</b> ${esc(receiptNo)}</div>
+              <div class="text-xs"><b>Paid Date:</b> ${esc(fmtDisplayDate(paidDate))}</div>
               <div class="text-xs"><b>Ref Bill:</b> ${esc(b.billNo || '-')}</div>
             </div>
           </div>
@@ -2606,8 +2778,8 @@
 
         <div class="no-print flex flex-wrap justify-end gap-2 pt-2">
           ${!b.receiptNo ? `<button type="button" id="btnSaveReceiptNo" class="glass-btn rounded-xl px-4 py-2 text-xs font-semibold text-emerald-700">${state.lang === 'th' ? 'บันทึกเลขที่ใบเสร็จ (' + receiptNo + ')' : 'Save Receipt No. (' + receiptNo + ')'}</button>` : ''}
-          <button type="button" onclick="window.print()" class="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
-            <span>${state.lang === 'th' ? 'พิมพ์ / บันทึก PDF ใบเสร็จ' : 'Print / Save Receipt PDF'}</span>
+          <button type="button" onclick="triggerPortraitA4Print()" class="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <span>${state.lang === 'th' ? 'พิมพ์ / บันทึก PDF (ใบเสร็จ A4)' : 'Print / Save Receipt PDF (A4)'}</span>
           </button>
         </div>
       `;
@@ -3683,15 +3855,41 @@
         const username = document.getElementById('flUsername').value.trim().toLowerCase();
         const pin = document.getElementById('flPin').value.trim();
         const errEl = document.getElementById('flErrorMsg');
+        const stEl = document.getElementById('flStatusMsg');
         errEl.classList.add('hidden');
+        if (stEl) stEl.classList.add('hidden');
         try {
           const res = await callGas('loginFrontAdmin', { username, pin });
           if (res._demo) {
             const h = await sha256HexClient(pin);
-            const found = state.demoFrontAdmins.find(u => u.username === username && u.pinHash === h);
-            if (!found) throw new Error(state.lang === 'th' ? 'ชื่อผู้ใช้หรือรหัส PIN ไม่ถูกต้อง (หรือยังไม่ได้ลงทะเบียน)' : 'Invalid credentials');
-            state.frontUser = { username: found.username, displayName: found.displayName };
+            const foundIdx = state.demoFrontAdmins.findIndex(u => u.username === username && u.pinHash === h);
+            if (foundIdx === -1) throw new Error(state.lang === 'th' ? 'ชื่อผู้ใช้หรือรหัส PIN ไม่ถูกต้อง (หรือยังไม่ได้ลงทะเบียน)' : 'Invalid credentials');
+            const found = state.demoFrontAdmins[foundIdx];
+            if ((found.status || 'approved') === 'pending') {
+              if (stEl) {
+                stEl.className = 'rounded-xl p-2.5 text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-800';
+                stEl.innerHTML = state.lang === 'th'
+                  ? `สถานะบัญชี: <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">อยู่ระหว่างการรออนุมัติ</span> — กรุณารอผู้ดูแลระบบอนุมัติก่อนเข้าใช้งาน`
+                  : `Status: Pending Approval — Please wait for System Creator approval.`;
+                stEl.classList.remove('hidden');
+              }
+              return;
+            }
+            const nowIso = new Date().toISOString();
+            state.demoFrontAdmins[foundIdx].lastLoginAt = nowIso;
+            state.demoFrontAdmins[foundIdx].lastSeenAt = nowIso;
+            state.frontUser = { username: found.username, displayName: found.displayName, status: 'approved' };
           } else if (!res.ok) {
+            if (res.error === 'PENDING_APPROVAL') {
+              if (stEl) {
+                stEl.className = 'rounded-xl p-2.5 text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-800';
+                stEl.innerHTML = state.lang === 'th'
+                  ? `สถานะบัญชี: <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">อยู่ระหว่างการรออนุมัติ</span> — กรุณารอผู้ดูแลระบบอนุมัติก่อนเข้าใช้งาน`
+                  : `Status: Pending Approval — Please wait for System Creator approval.`;
+                stEl.classList.remove('hidden');
+              }
+              return;
+            }
             throw new Error(state.lang === 'th' ? 'ชื่อผู้ใช้หรือรหัส PIN ไม่ถูกต้อง' : (res.error || 'Invalid credentials'));
           } else {
             state.frontUser = res.user;
@@ -3702,7 +3900,7 @@
           document.getElementById('modalFrontAdmin').classList.add('hidden');
           document.getElementById('flPin').value = '';
           updateAdminUI();
-          showToast(state.lang === 'th' ? `เข้าสู่ระบบแอดมินหน้าบ้าน (${state.frontUser.displayName}) แล้ว` : 'Front Admin logged in');
+          showToast(state.lang === 'th' ? `เข้าสู่ระบบสำเร็จ (${state.frontUser.displayName}) · อนุมัติแล้ว` : 'Approved & logged in');
           if (typeof state.pendingAfterFront === 'function') {
             const fn = state.pendingAfterFront;
             state.pendingAfterFront = null;
@@ -3721,7 +3919,9 @@
         const pin = document.getElementById('frPin').value.trim();
         const pinConf = document.getElementById('frPinConfirm').value.trim();
         const errEl = document.getElementById('frErrorMsg');
+        const stEl = document.getElementById('frStatusMsg');
         errEl.classList.add('hidden');
+        if (stEl) stEl.classList.add('hidden');
 
         if (username.length < 2) {
           errEl.textContent = state.lang === 'th' ? 'ชื่อผู้ใช้ต้องมีอย่างน้อย 2 ตัวอักษร' : 'Username min 2 chars';
@@ -3746,27 +3946,31 @@
               throw new Error(state.lang === 'th' ? 'ชื่อผู้ใช้นี้มีในระบบแล้ว' : 'Username already exists');
             }
             const h = await sha256HexClient(pin);
-            const uObj = { username, displayName: displayName || username, pinHash: h, createdAt: new Date().toISOString() };
+            const uObj = {
+              username,
+              displayName: displayName || username,
+              pinHash: h,
+              status: 'pending',
+              createdAt: new Date().toISOString(),
+              approvedAt: '',
+              lastLoginAt: '',
+              lastSeenAt: ''
+            };
             state.demoFrontAdmins.push(uObj);
-            state.frontUser = { username: uObj.username, displayName: uObj.displayName };
           } else if (!res.ok) {
             throw new Error(res.error === 'USERNAME_EXISTS' ? (state.lang === 'th' ? 'ชื่อผู้ใช้นี้มีในระบบแล้ว' : 'Username exists') : (res.error || 'Register failed'));
-          } else {
-            state.frontUser = res.user;
           }
-          state.frontPin = pin;
-          state.role = 'front_admin';
-          state.isAdmin = false;
-          document.getElementById('modalFrontAdmin').classList.add('hidden');
           document.getElementById('frPin').value = '';
           document.getElementById('frPinConfirm').value = '';
-          updateAdminUI();
-          showToast(state.lang === 'th' ? `ลงทะเบียนแอดมินหน้าบ้าน (${state.frontUser.displayName}) สำเร็จ` : 'Registered & logged in');
-          if (typeof state.pendingAfterFront === 'function') {
-            const fn = state.pendingAfterFront;
-            state.pendingAfterFront = null;
-            fn();
+          if (stEl) {
+            stEl.className = 'rounded-xl p-2.5 text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-800';
+            stEl.innerHTML = state.lang === 'th'
+              ? `ส่งคำขอลงทะเบียน (@${esc(username)}) แล้ว · สถานะ: <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">อยู่ระหว่างการรออนุมัติ</span> จากผู้ดูแลระบบ`
+              : `Registration submitted (@${esc(username)}) · Status: Pending Approval.`;
+            stEl.classList.remove('hidden');
           }
+          showToast(state.lang === 'th' ? 'ลงทะเบียนสำเร็จ (อยู่ระหว่างการรออนุมัติ)' : 'Registered (Pending approval)');
+          refreshPendingAdminBadge();
         } catch (err) {
           errEl.textContent = err.message;
           errEl.classList.remove('hidden');
