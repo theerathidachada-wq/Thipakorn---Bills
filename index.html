@@ -2156,7 +2156,13 @@
       }
 
       const { plotVal, bills, expenses } = getPlotReportData();
-      const sorted = [...bills].sort(compareBillsAsc);
+      const hasBillNo = b => {
+        const no = String(b.billNo || '').trim();
+        return no !== '' && no !== '-';
+      };
+      const sortedAll = [...bills].sort(compareBillsAsc);
+      // Summary box (table + 3 KPI cards) reads ONLY bills that have a billNo
+      const sorted = sortedAll.filter(hasBillNo);
 
       const isCancelled = b => String(b.paymentStatus || '').toUpperCase().includes('CANCEL') ||
         String(b.paymentMethod || '').includes('ยกเลิก') ||
@@ -2290,12 +2296,12 @@
         heading.textContent = `รายการงานแก้ไข , เพิ่ม-ลด : ${plotVal === 'ALL' ? t.allPlots : plotVal}`;
       }
       const badge = document.getElementById('repDetailCountBadge');
-      if (badge) badge.textContent = `${sorted.length} ${t.itemsCount}`;
+      if (badge) badge.textContent = `${sortedAll.length} ${t.itemsCount} (${state.lang === 'th' ? 'มีเลขบิล' : 'numbered'} ${sorted.length})`;
 
       const tbody = document.getElementById('repTableBody');
       if (!tbody) return;
-      tbody.innerHTML = sorted.length
-        ? sorted.map(b => {
+      tbody.innerHTML = sortedAll.length
+        ? sortedAll.map(b => {
           const netVal = Number(b.netTotal) || 0;
           const netCls = netVal < 0 ? 'text-red-600 font-bold' : 'text-slate-900 font-bold';
           const billedIcon = b.billingStatus === 'BILLED'
