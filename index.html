@@ -2259,6 +2259,7 @@
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${fmtTHB(p.amount)}</td>
               <td class="py-2 px-3 text-slate-600">${isAllocatedBatch(p) ? '<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">ตัดรายบิลแล้ว</span>' : ''}${esc(String(p.note || '-').replace('[ALLOC]', '').trim())}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="openNextInstallmentBill(${p.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700">ออกบิลงวดถัดไป</button>
                 <button type="button" onclick="openPlotPaymentReceipt(${p.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700">ออกใบเสร็จ (A4)</button>
                 ${state.isAdmin ? `<button type="button" onclick="deletePlotPaymentRecord(${p.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-600">ลบ</button>` : ''}
               </td>
@@ -2805,6 +2806,162 @@
 
         <div class="no-print flex justify-end gap-2 pt-2">
           <button type="button" onclick="triggerPortraitA4Print()" class="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold">พิมพ์ / บันทึก PDF (ใบเสร็จ A4)</button>
+        </div>
+      `;
+      document.getElementById('modalBill').classList.remove('hidden');
+    };
+
+    window.openNextInstallmentBill = function (rowIndex) {
+      if (!canFrontWork()) { requireFrontRole(() => openNextInstallmentBill(rowIndex)); return; }
+      const p = (state.plotPayments || []).find(x => x.rowIndex === rowIndex);
+      if (!p) return;
+      const custObj = state.customers.find(c => c.plotName === p.plot || c.ownerName === p.customer) || {};
+      const plotBills = state.bills.filter(b => b.plot === p.plot && !getBillPaymentInfo(b).isCancelled);
+      const isAlloc = String(p.note || '').includes('[ALLOC]');
+      const matchedBills = isAlloc
+        ? plotBills.filter(b => b.billNo && String(p.note || '').includes(String(b.billNo).trim()))
+        : [];
+      const refBills = matchedBills.length
+        ? matchedBills.sort(compareBillsAsc)
+        : [];
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const nextBillNo = `${p.receiptNo || 'BILL'}-NEXT`;
+      const nextRound = (Number(p.roundNo) || 1) + 1;
+
+      let rowsHtml = '';
+      let grandTotalFull = 0;
+      let grandTotalPrevPaid = 0;
+      let grandTotalDueNext = 0;
+
+      if (refBills.length > 0) {
+        refBills.forEach((b, idx) => {
+          const info = getBillPaymentInfo(b);
+          const net = Number(b.netTotal) || 0;
+          const paidAmt = info.paid;
+          const remAmt = info.remaining;
+          grandTotalFull += net;
+          grandTotalPrevPaid += paidAmt;
+          grandTotalDueNext += remAmt;
+          rowsHtml += `
+            <tr class="border-b border-slate-200">
+              <td class="py-2 px-2 text-center">${idx + 1}</td>
+              <td class="py-2 px-2 font-bold text-blue-900 whitespace-nowrap">${esc(b.billNo || '-')}</td>
+              <td class="py-2 px-2">${esc(b.description || '-')}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${fmtTHB(net)}</td>
+              <td class="py-2 px-2 text-right text-emerald-700 whitespace-nowrap">-${fmtTHB(paidAmt)}</td>
+              <td class="py-2 px-2 text-right font-bold text-blue-950 whitespace-nowrap">${fmtTHB(remAmt)}</td>
+            </tr>`;
+        });
+      } else {
+        const billRemTotal = plotBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
+        const totalUnallocPaid = (state.plotPayments || [])
+          .filter(x => !String(x.note || '').includes('[ALLOC]') && x.plot === p.plot)
+          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const allBillTotal = plotBills.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
+        const remNow = Math.max(0, Math.round((billRemTotal - totalUnallocPaid) * 100) / 100);
+        grandTotalFull = allBillTotal;
+        grandTotalPrevPaid = totalUnallocPaid;
+        grandTotalDueNext = remNow;
+        rowsHtml = `
+          <tr class="border-b border-slate-200">
+            <td class="py-2.5 px-2 text-center">1</td>
+            <td class="py-2.5 px-2 font-bold text-blue-900 whitespace-nowrap">${esc(p.plot)}</td>
+            <td class="py-2.5 px-2">ยอดคงเหลือเรียกเก็บงวดถัดไป (ครั้งที่ ${nextRound} — อ้างอิงใบเสร็จ ${esc(p.receiptNo || '-')})</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${fmtTHB(billRemTotal)}</td>
+            <td class="py-2.5 px-2 text-right text-emerald-700 whitespace-nowrap">-${fmtTHB(totalUnallocPaid)}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-blue-950 whitespace-nowrap">${fmtTHB(remNow)}</td>
+          </tr>`;
+      }
+
+      document.getElementById('modalBillTitle').textContent = `ใบวางบิลงวดถัดไป (${nextBillNo})`;
+      document.getElementById('modalBillBody').innerHTML = `
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 text-xs">
+          <span class="font-bold text-blue-900">ใบแจ้งหนี้ / ใบวางบิลงวดถัดไป (ครั้งที่ ${nextRound}) · อ้างอิง ${esc(p.receiptNo || '-')}</span>
+          <span class="text-slate-400">ขนาดกระดาษ: A4 แนวตั้ง (พอดี 1 หน้า)</span>
+        </div>
+
+        <div id="printBillArea" class="print-a4-portrait bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 text-slate-900 space-y-3.5 shadow-sm">
+          <div class="bill-doc-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b-2 border-blue-900 pb-3">
+            <div class="min-w-0 pr-2">
+              <div class="text-base sm:text-lg font-extrabold text-blue-950">ห้างหุ้นส่วนจำกัด ธิพากร การก่อสร้าง</div>
+              <div class="text-xs font-bold text-blue-800">Thipakorn Construction Limited Partnership</div>
+              <div class="text-[11px] text-slate-600 mt-1">1/87 Moo 10, Soi Ram Inthra 67, Ram Inthra Road, Tharang Subdistrict, Bangkhen District, Bangkok 10230, Thailand</div>
+              <div class="text-[11px] text-slate-600">Tel: +66 2 509 4063, +66 81 624 0823 | Tax ID: 0 1035 47012 42 1</div>
+            </div>
+            <div class="text-right shrink-0 whitespace-nowrap">
+              <div class="inline-block px-3 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold mb-1">งวดถัดไป (ครั้งที่ ${nextRound})</div>
+              <div class="text-sm sm:text-base font-extrabold text-blue-900 uppercase">ใบวางบิล / ใบแจ้งหนี้</div>
+              <div class="text-xs font-bold text-slate-600">NEXT INSTALLMENT INVOICE</div>
+              <div class="mt-1.5 text-xs"><b>Doc No:</b> ${esc(nextBillNo)}</div>
+              <div class="text-xs"><b>Date:</b> ${esc(fmtDisplayDate(todayIso))}</div>
+              <div class="text-xs"><b>Ref Receipt:</b> ${esc(p.receiptNo || '-')}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div>
+              <div><span class="text-slate-500">To / ลูกค้า:</span> <b>${esc(p.customer || custObj.ownerName || '-')}</b></div>
+              <div><span class="text-slate-500">Plot / แปลง:</span> <b>${esc(p.plot)}</b></div>
+              ${custObj.phone ? `<div><span class="text-slate-500">Tel:</span> ${esc(custObj.phone)}</div>` : ''}
+            </div>
+            <div>
+              <div><span class="text-slate-500">Subject / เรื่อง:</span> เรียกเก็บเงินยอดคงเหลืองวดถัดไป (ครั้งที่ ${nextRound})</div>
+              <div><span class="text-slate-500">Previous Payment:</span> ${esc(p.receiptNo || '-')} (${esc(fmtDisplayDate(p.payDate))})</div>
+              <div><span class="text-slate-500">Status:</span> ${grandTotalDueNext > 0 ? 'รอชำระในงวดถัดไป' : 'ชำระครบแล้ว'}</div>
+            </div>
+          </div>
+
+          <table class="w-full text-[11px] border-collapse border border-slate-200">
+            <thead>
+              <tr class="bg-blue-900 text-white">
+                <th class="py-1.5 px-2 text-center">No.</th>
+                <th class="py-1.5 px-2 text-left">Ref Bill</th>
+                <th class="py-1.5 px-2 text-left">Description / รายการ</th>
+                <th class="py-1.5 px-2 text-right">Bill Total</th>
+                <th class="py-1.5 px-2 text-right">Paid (Prev)</th>
+                <th class="py-1.5 px-2 text-right">Amount Due</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr class="bg-slate-50 text-slate-700 font-semibold">
+                <td colspan="5" class="py-1.5 px-3 text-right">ยอดรวมก่อนหักงวดก่อนหน้า</td>
+                <td class="py-1.5 px-3 text-right whitespace-nowrap">${fmtTHB(grandTotalFull)}</td>
+              </tr>
+              <tr class="bg-slate-50 text-emerald-700 font-semibold">
+                <td colspan="5" class="py-1.5 px-3 text-right">หักยอดชำระแล้วงวดก่อนหน้า</td>
+                <td class="py-1.5 px-3 text-right whitespace-nowrap">-${fmtTHB(grandTotalPrevPaid)}</td>
+              </tr>
+              <tr class="bg-blue-50 text-blue-950 font-extrabold">
+                <td colspan="5" class="py-2 px-3 text-right">Total Due Next Installment / ยอดเรียกเก็บงวดถัดไปสุทธิ</td>
+                <td class="py-2 px-3 text-right text-sm whitespace-nowrap">${fmtTHB(grandTotalDueNext)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="grid grid-cols-2 gap-4 pt-2 text-[11px] text-slate-600 border-t border-slate-200">
+            <div class="space-y-0.5">
+              <div class="font-bold text-slate-800">PAYMENT / ช่องทางชำระเงิน</div>
+              <div>Siam Commercial Bank (SCB): 171-2-42578-8 (Phusit Laosakul)</div>
+              <div>Bangkok Bank (BBL): 865-0-04489-7 (Phusit Laosakul)</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 text-center pt-5">
+              <div>
+                <div class="border-b border-slate-400 h-6"></div>
+                <div class="mt-1 font-semibold">Billing Recipient / ผู้รับวางบิล</div>
+              </div>
+              <div>
+                <div class="border-b border-slate-400 h-6"></div>
+                <div class="mt-1 font-semibold">Mr. Phusit Laosakul / ผู้วางบิล</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap justify-end gap-2 pt-2">
+          <button type="button" onclick="openPlotPaymentReceipt(${p.rowIndex})" class="glass-btn rounded-xl px-4 py-2 text-xs font-semibold text-emerald-700">ดูใบเสร็จงวดก่อนหน้า</button>
+          <button type="button" onclick="triggerPortraitA4Print()" class="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold">พิมพ์ / บันทึก PDF (ใบวางบิลงวดถัดไป A4)</button>
         </div>
       `;
       document.getElementById('modalBill').classList.remove('hidden');
