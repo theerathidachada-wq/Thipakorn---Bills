@@ -736,39 +736,12 @@
             </div>
           </div>
 
-          <!-- Detailed Plot Bills Table (10 columns matching ปก Report แยกหลัง : Kh. PHUSIT) -->
-          <div class="glass-card p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h4 id="repDetailHeading" class="text-sm sm:text-base font-extrabold text-rose-600">รายการงานแก้ไข , เพิ่ม-ลด</h4>
-              <span id="repDetailCountBadge" class="text-xs font-semibold text-slate-500"></span>
-            </div>
-            <div class="overflow-x-auto max-h-[500px] overflow-y-auto scrollbar-thin rounded-xl border border-blue-100/70 bg-white/40">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead class="sticky top-0 bg-blue-900 text-white z-10">
-                  <tr>
-                    <th class="py-2.5 px-3 whitespace-nowrap">เลขที่ใบวางบิล</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">ชื่อบ้าน / เลขที่บ้าน</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">วันที่เอกสาร / วางบิล</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">วันที่รับชำระ</th>
-                    <th class="py-2.5 px-3 min-w-[220px]">รายละเอียดงานตามใบวางบิล</th>
-                    <th class="py-2.5 px-3 text-right whitespace-nowrap">รวมมูลค่า (NET)</th>
-                    <th class="py-2.5 px-3 text-center whitespace-nowrap">ระยะเวลา</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">หมายเหตุ</th>
-                    <th class="py-2.5 px-3 text-center whitespace-nowrap">สถานะวางบิล</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">สถานะ</th>
-                  </tr>
-                </thead>
-                <tbody id="repTableBody" class="divide-y divide-blue-100/70"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Plot Lump-Sum Installment Payments (No specific bill) -->
-          <div class="glass-card p-5 space-y-3">
+          <!-- Plot Lump-Sum Installment Payments (Shown above table ONLY when a specific plot is selected) -->
+          <div id="repPlotPayCard" class="hidden glass-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-sm sm:text-base font-extrabold text-indigo-900">ประวัติการแบ่งชำระรวมแยกแปลง (ไม่ระบุบิล)</h3>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 id="repPlotPayHeading" class="text-sm sm:text-base font-extrabold text-indigo-900">ประวัติการแบ่งชำระรวมแยกแปลง (ไม่ระบุบิล)</h3>
                   <span id="repPlotPayBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">0 ครั้ง</span>
                 </div>
                 <p class="text-[11px] text-slate-500">ใช้กรณีลูกค้าเห็นยอดรวมทั้งแปลงแล้วต้องการแบ่งชำระหลายรอบ โดยไม่ระบุเลขที่บิล — ระบบจะนำไปหักยอดคงเหลือจริงให้อัตโนมัติ</p>
@@ -793,6 +766,33 @@
                   </tr>
                 </thead>
                 <tbody id="repPlotPayBody" class="divide-y divide-indigo-100/60"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Detailed Plot Bills Table (10 columns matching ปก Report แยกหลัง : Kh. PHUSIT) -->
+          <div class="glass-card p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 id="repDetailHeading" class="text-sm sm:text-base font-extrabold text-rose-600">รายการงานแก้ไข , เพิ่ม-ลด</h4>
+              <span id="repDetailCountBadge" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto max-h-[500px] overflow-y-auto scrollbar-thin rounded-xl border border-blue-100/70 bg-white/40">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="sticky top-0 bg-blue-900 text-white z-10">
+                  <tr>
+                    <th class="py-2.5 px-3 whitespace-nowrap">เลขที่ใบวางบิล</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">ชื่อบ้าน / เลขที่บ้าน</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">วันที่เอกสาร / วางบิล</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">วันที่รับชำระ</th>
+                    <th class="py-2.5 px-3 min-w-[220px]">รายละเอียดงานตามใบวางบิล</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap">รวมมูลค่า (NET)</th>
+                    <th class="py-2.5 px-3 text-center whitespace-nowrap">ระยะเวลา</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">หมายเหตุ</th>
+                    <th class="py-2.5 px-3 text-center whitespace-nowrap">สถานะวางบิล</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="repTableBody" class="divide-y divide-blue-100/70"></tbody>
               </table>
             </div>
           </div>
@@ -1894,7 +1894,7 @@
         return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${state.lang === 'th' ? 'ชำระแล้ว 100%' : 'Paid 100%'}</span>`;
       }
       if (s === 'PAID_50' || s === 'HALF' || s === 'PARTIAL_50') {
-        return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">${state.lang === 'th' ? 'ชำระแล้ว 50%' : 'Paid 50%'}</span>`;
+        return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">${state.lang === 'th' ? 'ชำระแล้ว 50% · รอชำระงวดถัดไป' : 'Paid 50% · Next Due'}</span>`;
       }
       if (s === 'CANCELLED' || s.includes('ยกเลิก')) {
         return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">${t.statusCancelled}</span>`;
@@ -2191,8 +2191,11 @@
 
       const plotPayList = (state.plotPayments || []).filter(p => plotVal === 'ALL' || p.plot === plotVal);
       const plotPaySorted = [...plotPayList].sort((a, b) => (Number(a.roundNo) || 0) - (Number(b.roundNo) || 0) || String(a.payDate || '').localeCompare(String(b.payDate || '')));
-      const plotPayTotal = plotPaySorted.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const remainingPayAmt = Math.max(0, Math.round((remainingBeforeLump - plotPayTotal) * 100) / 100);
+      const isAllocatedBatch = p => String(p.note || '').includes('[ALLOC]');
+      const plotPayUnallocatedTotal = plotPaySorted.filter(p => !isAllocatedBatch(p)).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const plotPayAllTotal = plotPaySorted.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const plotPayTotal = plotPayUnallocatedTotal;
+      const remainingPayAmt = Math.max(0, Math.round((remainingBeforeLump - plotPayUnallocatedTotal) * 100) / 100);
 
       const summaryRows = [
         { label: 'จำนวนใบวางบิลทั้งสิ้น', count: totalAll.length, unit: 'ใบวางบิล', amt: sumNet(totalAll), rowCls: 'bg-emerald-100/90 text-emerald-950 font-bold' },
@@ -2217,7 +2220,13 @@
         `).join('');
       }
 
-      // Render lump-sum plot payment history section
+      // Render lump-sum plot payment history section (visible ONLY when a specific plot is selected)
+      const ppCard = document.getElementById('repPlotPayCard');
+      if (ppCard) ppCard.classList.toggle('hidden', plotVal === 'ALL');
+      const ppHeading = document.getElementById('repPlotPayHeading');
+      if (ppHeading && plotVal !== 'ALL') {
+        ppHeading.textContent = `ประวัติการแบ่งชำระรวมแยกแปลง : ${plotVal}`;
+      }
       const ppBadge = document.getElementById('repPlotPayBadge');
       if (ppBadge) ppBadge.textContent = `${plotPaySorted.length} ครั้ง`;
       const ppSum = document.getElementById('repPlotPaySummary');
@@ -2228,8 +2237,8 @@
             <div class="text-sm font-extrabold text-slate-900">${fmtTHB(remainingBeforeLump)}</div>
           </div>
           <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-2.5">
-            <div class="text-indigo-700">ยอดแบ่งชำระรวมแล้ว (${plotPaySorted.length} ครั้ง)</div>
-            <div class="text-sm font-extrabold text-indigo-900">-${fmtTHB(plotPayTotal)}</div>
+            <div class="text-indigo-700">ยอดแบ่งชำระรวมทั้งหมด (${plotPaySorted.length} ครั้ง)</div>
+            <div class="text-sm font-extrabold text-indigo-900">-${fmtTHB(plotPayAllTotal)}</div>
           </div>
           <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-2.5">
             <div class="text-amber-700">ยอดคงเหลือจริงที่ต้องชำระ</div>
@@ -2248,7 +2257,7 @@
               <td class="py-2 px-3 font-medium text-slate-800 whitespace-nowrap">${esc(p.plot)}</td>
               <td class="py-2 px-3 text-slate-600 whitespace-nowrap">${esc(p.paymentMethod)}</td>
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${fmtTHB(p.amount)}</td>
-              <td class="py-2 px-3 text-slate-600">${esc(p.note || '-')}</td>
+              <td class="py-2 px-3 text-slate-600">${isAllocatedBatch(p) ? '<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">ตัดรายบิลแล้ว</span>' : ''}${esc(String(p.note || '-').replace('[ALLOC]', '').trim())}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
                 <button type="button" onclick="openPlotPaymentReceipt(${p.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-700">ออกใบเสร็จ (A4)</button>
                 ${state.isAdmin ? `<button type="button" onclick="deletePlotPaymentRecord(${p.rowIndex})" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-600">ลบ</button>` : ''}
@@ -2340,7 +2349,7 @@
       const billTotal = plotBills.reduce((s, b) => s + (Number(b.netTotal) || 0), 0);
       const billRem = plotBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
       const prevPaidList = (state.plotPayments || []).filter(p => p.plot === plotVal);
-      const prevPaidSum = prevPaidList.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const prevPaidSum = prevPaidList.filter(p => !String(p.note || '').includes('[ALLOC]')).reduce((s, p) => s + (Number(p.amount) || 0), 0);
       const nextRound = prevPaidList.length ? Math.max(...prevPaidList.map(p => Number(p.roundNo) || 0)) + 1 : 1;
       return {
         billTotal,
@@ -2366,7 +2375,7 @@
       const receiptNo = generateNextPlotReceiptNo();
       const today = new Date().toISOString().slice(0, 10);
 
-      document.getElementById('modalGenericTitle').textContent = 'บันทึกการแบ่งชำระรวมแยกแปลง (ไม่ระบุบิล)';
+      document.getElementById('modalGenericTitle').textContent = 'บันทึกการแบ่งชำระแยกแปลง (รองรับ 50% & เลือกหลายบิล)';
       document.getElementById('modalGenericBody').innerHTML = `
         <form id="formPlotPayment" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2384,17 +2393,37 @@
 
           <div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-center">
             <div>
-              <div class="text-[10px] text-slate-500">ยอดรวมทั้งแปลง</div>
+              <div class="text-[10px] text-slate-500">ยอดรวมบิลค้างชำระ</div>
               <div id="ppStatBillRem" class="font-bold text-slate-900">${fmtTHB(stats.billRem)}</div>
             </div>
             <div>
-              <div class="text-[10px] text-slate-500">แบ่งชำระไปแล้ว</div>
+              <div class="text-[10px] text-slate-500">แบ่งชำระไม่ระบุบิล</div>
               <div id="ppStatPrevPaid" class="font-bold text-indigo-700">${fmtTHB(stats.prevPaidSum)}</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-500">คงเหลือปัจจุบัน</div>
               <div id="ppStatRem" class="font-extrabold text-amber-700">${fmtTHB(stats.remaining)}</div>
             </div>
+          </div>
+
+          <!-- Payment Mode & Multi-Bill Selector -->
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-indigo-950">ตัวเลือกการชำระเงิน:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="ppBtnMode50" class="rounded-lg px-2.5 py-1 text-[11px] font-bold bg-sky-600 text-white shadow-sm">แบ่งชำระ 50%</button>
+                <button type="button" id="ppBtnMode100" class="rounded-lg px-2.5 py-1 text-[11px] font-bold bg-white text-slate-700 border border-slate-200">ชำระเต็ม 100%</button>
+                <button type="button" id="ppBtnModeCustom" class="rounded-lg px-2.5 py-1 text-[11px] font-bold bg-white text-slate-700 border border-slate-200">กำหนดยอดเอง</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-600">เลือกบิลที่ต้องการชำระพร้อมกัน (ไม่ติ๊ก = แบ่งชำระรวมไม่ระบุบิล):</span>
+              <div class="flex gap-2 shrink-0">
+                <button type="button" id="ppCheckAll" class="text-blue-700 font-bold hover:underline">เลือกทั้งหมด</button>
+                <button type="button" id="ppUncheckAll" class="text-slate-500 font-semibold hover:underline">ล้าง</button>
+              </div>
+            </div>
+            <div id="ppBillsList" class="max-h-40 overflow-y-auto scrollbar-thin space-y-1.5 pr-1"></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2415,7 +2444,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="font-bold text-slate-700">ยอดเงินที่รับชำระรอบนี้ (บาท) *</label>
-              <input id="ppAmount" type="number" step="0.01" min="1" required class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1 font-bold text-emerald-700" placeholder="เช่น 150000" />
+              <input id="ppAmount" type="number" step="0.01" min="1" required class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1 font-bold text-emerald-700" placeholder="เช่น 50000" />
               <div id="ppAfterCalc" class="text-[11px] font-semibold text-slate-500 mt-1">ยอดคงเหลือหลังหักชำระ: ${fmtTHB(stats.remaining)}</div>
             </div>
             <div>
@@ -2430,19 +2459,107 @@
 
           <div>
             <label class="font-bold text-slate-700">หมายเหตุ</label>
-            <input id="ppNote" class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1" placeholder="เช่น แบ่งชำระรวมไม่ระบุบิล รอบที่ 1" />
+            <input id="ppNote" class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1" placeholder="ระบุรายละเอียดเพิ่มเติม (ระบบจะเติมเลขบิลที่เลือกให้อัตโนมัติ)" />
           </div>
 
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
             <button type="button" onclick="document.getElementById('modalGeneric').classList.add('hidden')" class="glass-btn rounded-xl px-4 py-2 font-semibold text-slate-600">ยกเลิก</button>
-            <button type="submit" class="glass-btn-primary rounded-xl px-4 py-2 font-semibold">บันทึก & ออกใบเสร็จรับเงิน</button>
+            <button type="submit" id="ppSubmitBtn" class="glass-btn-primary rounded-xl px-4 py-2 font-semibold">บันทึก & ออกใบเสร็จรับเงิน</button>
           </div>
         </form>
       `;
       document.getElementById('modalGeneric').classList.remove('hidden');
 
+      let payMode = '50'; // '50' | '100' | 'custom'
       const ppPlot = document.getElementById('ppPlot');
       const ppAmount = document.getElementById('ppAmount');
+      const ppNote = document.getElementById('ppNote');
+      const billsListEl = document.getElementById('ppBillsList');
+
+      const updateModeButtons = () => {
+        const b50 = document.getElementById('ppBtnMode50');
+        const b100 = document.getElementById('ppBtnMode100');
+        const bCus = document.getElementById('ppBtnModeCustom');
+        const on = 'rounded-lg px-2.5 py-1 text-[11px] font-bold shadow-sm';
+        const off = 'rounded-lg px-2.5 py-1 text-[11px] font-bold bg-white text-slate-700 border border-slate-200';
+        b50.className = payMode === '50' ? on + ' bg-sky-600 text-white' : off;
+        b100.className = payMode === '100' ? on + ' bg-emerald-600 text-white' : off;
+        bCus.className = payMode === 'custom' ? on + ' bg-indigo-600 text-white' : off;
+      };
+
+      const renderUnpaidBills = () => {
+        const pVal = ppPlot.value;
+        const unpaid = state.bills
+          .filter(b => b.plot === pVal && !getBillPaymentInfo(b).isCancelled && getBillPaymentInfo(b).remaining > 0.001)
+          .sort(compareBillsAsc);
+        if (!unpaid.length) {
+          billsListEl.innerHTML = `<div class="text-center text-slate-400 py-2 text-[11px]">ไม่พบบิลค้างชำระในแปลงนี้</div>`;
+          return;
+        }
+        billsListEl.innerHTML = unpaid.map(b => {
+          const info = getBillPaymentInfo(b);
+          const halfVal = Math.round((Number(b.netTotal) || 0) * 0.5 * 100) / 100;
+          const label50 = info.isPaid50 ? 'จ่ายส่วนที่เหลือ 50%' : `50% = ${fmtTHB(halfVal)}`;
+          return `
+            <label class="flex items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 cursor-pointer hover:bg-blue-50/50">
+              <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" class="pp-bill-chk rounded border-slate-300 text-indigo-600" data-row="${b.rowIndex}" data-billno="${esc(b.billNo || '')}" data-rem="${info.remaining}" data-net="${Number(b.netTotal) || 0}" data-half="${halfVal}" data-is50="${info.isPaid50 ? '1' : '0'}" />
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 truncate">${esc(b.billNo || '-')} ${info.isPaid50 ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px]">ชำระแล้ว 50%</span>' : ''}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${esc(b.description || '')}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 whitespace-nowrap">
+                <div class="font-bold text-slate-900">คงเหลือ ${fmtTHB(info.remaining)}</div>
+                <div class="text-[10px] text-sky-700">${label50}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+        billsListEl.querySelectorAll('.pp-bill-chk').forEach(chk => {
+          chk.addEventListener('change', recalcSelected);
+        });
+      };
+
+      const getSelectedBillItems = () => {
+        return Array.from(billsListEl.querySelectorAll('.pp-bill-chk:checked')).map(el => ({
+          rowIndex: Number(el.dataset.row),
+          billNo: el.dataset.billno,
+          rem: parseFloat(el.dataset.rem) || 0,
+          net: parseFloat(el.dataset.net) || 0,
+          half: parseFloat(el.dataset.half) || 0,
+          isPaid50: el.dataset.is50 === '1'
+        }));
+      };
+
+      const recalcSelected = () => {
+        const st = getPlotRemainingBeforeNewPayment(ppPlot.value);
+        const selected = getSelectedBillItems();
+        if (payMode !== 'custom') {
+          let calcAmt = 0;
+          if (selected.length > 0) {
+            calcAmt = selected.reduce((s, x) => {
+              if (payMode === '100') return s + x.rem;
+              // 50% mode: if already paid 50%, pay remaining 50%; else pay 50% of net
+              return s + (x.isPaid50 ? x.rem : x.half);
+            }, 0);
+          } else {
+            calcAmt = payMode === '50' ? Math.round(st.remaining * 0.5 * 100) / 100 : st.remaining;
+          }
+          ppAmount.value = calcAmt > 0 ? calcAmt.toFixed(2) : '';
+          if (selected.length > 0) {
+            const billListStr = selected.map(x => x.billNo).filter(Boolean).join(', ');
+            const hasNext = payMode === '50' && selected.some(x => !x.isPaid50);
+            ppNote.value = `ชำระ ${payMode === '50' ? '50%' : '100%'} (${billListStr})${hasNext ? ' — คงเหลือรอชำระในงวดถัดไป' : ''}`;
+          }
+        }
+        const amt = parseFloat(ppAmount.value) || 0;
+        const after = Math.max(0, Math.round((st.remaining - amt) * 100) / 100);
+        document.getElementById('ppAfterCalc').textContent = selected.length > 0
+          ? `เลือก ${selected.length} บิล · คงเหลือทั้งแปลงหลังตัดยอด: ${fmtTHB(after)}`
+          : `ยอดคงเหลือหลังหักชำระ: ${fmtTHB(after)}`;
+      };
+
       const updatePreview = () => {
         const pVal = ppPlot.value;
         const st = getPlotRemainingBeforeNewPayment(pVal);
@@ -2452,51 +2569,126 @@
         document.getElementById('ppStatPrevPaid').textContent = fmtTHB(st.prevPaidSum);
         document.getElementById('ppStatRem').textContent = fmtTHB(st.remaining);
         document.getElementById('ppRoundNo').value = st.nextRound;
-        const amt = parseFloat(ppAmount.value) || 0;
-        const after = Math.max(0, Math.round((st.remaining - amt) * 100) / 100);
-        document.getElementById('ppAfterCalc').textContent = `ยอดคงเหลือหลังหักชำระ: ${fmtTHB(after)}`;
+        renderUnpaidBills();
+        recalcSelected();
       };
+
+      document.getElementById('ppBtnMode50').addEventListener('click', () => { payMode = '50'; updateModeButtons(); recalcSelected(); });
+      document.getElementById('ppBtnMode100').addEventListener('click', () => { payMode = '100'; updateModeButtons(); recalcSelected(); });
+      document.getElementById('ppBtnModeCustom').addEventListener('click', () => { payMode = 'custom'; updateModeButtons(); recalcSelected(); });
+      document.getElementById('ppCheckAll').addEventListener('click', () => {
+        billsListEl.querySelectorAll('.pp-bill-chk').forEach(c => { c.checked = true; });
+        recalcSelected();
+      });
+      document.getElementById('ppUncheckAll').addEventListener('click', () => {
+        billsListEl.querySelectorAll('.pp-bill-chk').forEach(c => { c.checked = false; });
+        recalcSelected();
+      });
       ppPlot.addEventListener('change', updatePreview);
       ppAmount.addEventListener('input', () => {
-        const st = getPlotRemainingBeforeNewPayment(ppPlot.value);
-        const amt = parseFloat(ppAmount.value) || 0;
-        const after = Math.max(0, Math.round((st.remaining - amt) * 100) / 100);
-        document.getElementById('ppAfterCalc').textContent = `ยอดคงเหลือหลังหักชำระ: ${fmtTHB(after)}`;
+        payMode = 'custom';
+        updateModeButtons();
+        recalcSelected();
       });
 
+      updateModeButtons();
+      renderUnpaidBills();
+      recalcSelected();
+
+      let isSubmitting = false;
       document.getElementById('formPlotPayment').addEventListener('submit', async (ev) => {
         ev.preventDefault();
+        if (isSubmitting) return;
         const amount = parseFloat(ppAmount.value) || 0;
         if (amount <= 0) return;
-        const rec = {
-          rowIndex: null,
-          receiptNo: document.getElementById('ppReceiptNo').value.trim() || generateNextPlotReceiptNo(),
-          plot: ppPlot.value,
-          customer: document.getElementById('ppCustomer').value.trim(),
-          roundNo: parseInt(document.getElementById('ppRoundNo').value, 10) || 1,
-          payDate: document.getElementById('ppPayDate').value,
-          amount: amount,
-          paymentMethod: document.getElementById('ppMethod').value,
-          note: document.getElementById('ppNote').value.trim(),
-          createdAt: new Date().toISOString()
-        };
 
-        const res = await callGas('savePlotPayment', { pin: state.adminPin, record: rec });
-        if (res._demo) {
-          const maxRow = (state.plotPayments || []).reduce((m, x) => Math.max(m, Number(x.rowIndex) || 1), 1);
-          rec.rowIndex = maxRow + 1;
-          state.plotPayments.push(rec);
-        } else if (!res.ok) {
-          showToast(res.error || 'บันทึกไม่สำเร็จ (กรุณาอัปเดต Code.gs เป็นเวอร์ชันล่าสุด)');
-          return;
-        } else {
-          rec.rowIndex = res.rowIndex;
-          state.plotPayments.push(rec);
+        isSubmitting = true;
+        const submitBtn = document.getElementById('ppSubmitBtn');
+        const origBtnText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังบันทึกข้อมูล...';
+
+        try {
+          const selected = getSelectedBillItems();
+          const hasAllocBills = selected.length > 0 && payMode !== 'custom';
+          const rawNote = ppNote.value.trim();
+          const finalNote = hasAllocBills
+            ? (rawNote.includes('[ALLOC]') ? rawNote : `${rawNote} [ALLOC]`.trim())
+            : rawNote;
+
+          const receiptNoVal = document.getElementById('ppReceiptNo').value.trim() || generateNextPlotReceiptNo();
+          const payDateVal = document.getElementById('ppPayDate').value;
+          const methodVal = document.getElementById('ppMethod').value;
+
+          const rec = {
+            rowIndex: null,
+            receiptNo: receiptNoVal,
+            plot: ppPlot.value,
+            customer: document.getElementById('ppCustomer').value.trim(),
+            roundNo: parseInt(document.getElementById('ppRoundNo').value, 10) || 1,
+            payDate: payDateVal,
+            amount: amount,
+            paymentMethod: methodVal,
+            note: finalNote,
+            createdAt: new Date().toISOString()
+          };
+
+          const res = await callGas('savePlotPayment', { pin: state.adminPin, record: rec });
+          if (res._demo) {
+            const maxRow = (state.plotPayments || []).reduce((m, x) => Math.max(m, Number(x.rowIndex) || 1), 1);
+            rec.rowIndex = maxRow + 1;
+            state.plotPayments.push(rec);
+          } else if (!res.ok) {
+            throw new Error(res.error || 'บันทึกไม่สำเร็จ');
+          } else {
+            rec.rowIndex = res.rowIndex;
+            state.plotPayments.push(rec);
+          }
+
+          // Update each checked bill in Detail sheet if 50% or 100% allocated
+          if (hasAllocBills) {
+            for (const sel of selected) {
+              const bill = state.bills.find(b => b.rowIndex === sel.rowIndex);
+              if (!bill) continue;
+              const newStatus = (payMode === '100' || sel.isPaid50) ? 'PAID' : 'PAID_50';
+              const remAfterBill = newStatus === 'PAID_50'
+                ? Math.round(((Number(bill.netTotal) || 0) - sel.half) * 100) / 100
+                : 0;
+              const baseRemark = String(bill.remark || '').replace(/\s*รอชำระในงวดถัดไป[^|]*/g, '').trim();
+              const newRemark = newStatus === 'PAID_50'
+                ? `${baseRemark ? baseRemark + ' | ' : ''}รอชำระในงวดถัดไป (คงเหลือ ${fmtTHB(remAfterBill)})`
+                : `${baseRemark ? baseRemark + ' | ' : ''}ชำระครบแล้ว (${receiptNoVal})`;
+
+              const updatedBill = Object.assign({}, bill, {
+                paymentStatus: newStatus,
+                paidDate: payDateVal,
+                paymentMethod: methodVal,
+                receiptNo: receiptNoVal,
+                remark: newRemark
+              });
+              const bIdx = state.bills.findIndex(b => b.rowIndex === bill.rowIndex);
+              if (bIdx >= 0) state.bills[bIdx] = updatedBill;
+              try {
+                await callGas('saveBill', { pin: state.adminPin, record: updatedBill });
+              } catch (e) {
+                console.warn('Bill update warning:', bill.billNo, e);
+              }
+            }
+          }
+
+          document.getElementById('modalGeneric').classList.add('hidden');
+          renderAll();
+          showToast(hasAllocBills
+            ? `บันทึกชำระ ${payMode === '50' ? '50%' : '100%'} จำนวน ${selected.length} บิล เรียบร้อยแล้ว`
+            : `บันทึกการแบ่งชำระครั้งที่ ${rec.roundNo} (${fmtTHB(rec.amount)}) เรียบร้อยแล้ว`);
+          openPlotPaymentReceipt(rec.rowIndex);
+        } catch (err) {
+          showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึก');
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText;
         }
-        document.getElementById('modalGeneric').classList.add('hidden');
-        renderPlotReport();
-        showToast(`บันทึกการแบ่งชำระครั้งที่ ${rec.roundNo} (${fmtTHB(rec.amount)}) เรียบร้อยแล้ว`);
-        openPlotPaymentReceipt(rec.rowIndex);
       });
     };
 
@@ -2522,10 +2714,14 @@
       const custObj = state.customers.find(c => c.plotName === p.plot || c.ownerName === p.customer) || {};
       const plotBills = state.bills.filter(b => b.plot === p.plot && !getBillPaymentInfo(b).isCancelled);
       const billRemTotal = plotBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
-      const earlierPayments = (state.plotPayments || [])
-        .filter(x => x.plot === p.plot && ((Number(x.roundNo) || 0) < (Number(p.roundNo) || 0) || ((Number(x.roundNo) || 0) === (Number(p.roundNo) || 0) && x.rowIndex < p.rowIndex)))
+      const isAlloc = String(p.note || '').includes('[ALLOC]');
+      const earlierUnalloc = (state.plotPayments || [])
+        .filter(x => !String(x.note || '').includes('[ALLOC]') && x.plot === p.plot && ((Number(x.roundNo) || 0) < (Number(p.roundNo) || 0) || ((Number(x.roundNo) || 0) === (Number(p.roundNo) || 0) && x.rowIndex < p.rowIndex)))
         .reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const remainingAfter = Math.max(0, Math.round((billRemTotal - earlierPayments - (Number(p.amount) || 0)) * 100) / 100);
+      const earlierPayments = earlierUnalloc;
+      const remainingAfter = isAlloc
+        ? Math.max(0, Math.round((billRemTotal - earlierUnalloc) * 100) / 100)
+        : Math.max(0, Math.round((billRemTotal - earlierUnalloc - (Number(p.amount) || 0)) * 100) / 100);
 
       document.getElementById('modalBillTitle').textContent = `ใบเสร็จรับเงินแบ่งชำระรวม (${p.receiptNo})`;
       document.getElementById('modalBillBody').innerHTML = `
