@@ -3199,6 +3199,62 @@
       const profitTxt = document.getElementById('repRightProfit')?.textContent || '';
       const profitSub = document.getElementById('repRightProfitSub')?.textContent || '';
 
+      // Build printable plot payment history section ONLY when a specific plot is selected
+      let plotPayPrintHtml = '';
+      if (plotVal !== 'ALL') {
+        const plotPaySorted = (state.plotPayments || [])
+          .filter(p => p.plot === plotVal)
+          .sort((a, b) => (Number(a.roundNo) || 0) - (Number(b.roundNo) || 0) || String(a.payDate || '').localeCompare(String(b.payDate || '')));
+        const isAlloc = p => String(p.note || '').includes('[ALLOC]');
+        const numberedBills = bills.filter(hasBillNo);
+        const pendingBeforeLump = numberedBills
+          .filter(b => !isBillCancelledForReport(b) && getBillPaymentInfo(b).remaining > 0.001)
+          .reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
+        const unallocSum = plotPaySorted.filter(p => !isAlloc(p)).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const allPaySum = plotPaySorted.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const remainReal = Math.max(0, Math.round((pendingBeforeLump - unallocSum) * 100) / 100);
+        const ppRowsHtml = plotPaySorted.length
+          ? plotPaySorted.map(p => `
+            <tr class="border-t border-slate-200">
+              <td class="py-1 px-1.5 font-bold text-indigo-900 whitespace-nowrap">${esc(p.receiptNo || '-')}</td>
+              <td class="py-1 px-1.5 text-center whitespace-nowrap">ครั้งที่ ${p.roundNo}</td>
+              <td class="py-1 px-1.5 text-slate-700 whitespace-nowrap">${esc(fmtDisplayDate(p.payDate))}</td>
+              <td class="py-1 px-1.5 text-slate-800 whitespace-nowrap">${esc(p.plot)}</td>
+              <td class="py-1 px-1.5 text-slate-700 whitespace-nowrap">${esc(p.paymentMethod)}</td>
+              <td class="py-1 px-1.5 text-right font-bold text-emerald-700 whitespace-nowrap">${fmtTHB(p.amount)}</td>
+              <td class="py-1 px-1.5 text-slate-700">${isAlloc(p) ? '<span class="inline-block mr-1 px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[8px] font-bold">ตัดรายบิลแล้ว</span>' : ''}${esc(String(p.note || '-').replace('[ALLOC]', '').trim())}</td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="7" class="py-2 text-center text-slate-400">ยังไม่มีรายการแบ่งชำระรวมสำหรับแปลงนี้</td></tr>`;
+
+        plotPayPrintHtml = `
+          <div class="border border-indigo-200 rounded-md p-2 bg-indigo-50/30 space-y-1.5" style="break-inside:avoid;">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[10px] font-bold text-indigo-900">ประวัติการแบ่งชำระรวมแยกแปลง : ${esc(titlePlot)} (${plotPaySorted.length} ครั้ง)</div>
+              <div class="flex items-center gap-2 text-[9px] whitespace-nowrap">
+                <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-700">ค้างก่อนหัก: <b>${fmtTHB(pendingBeforeLump)}</b></span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900">แบ่งชำระรวม: <b>${allPaySum > 0 ? '-' : ''}${fmtTHB(allPaySum)}</b></span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">คงเหลือจริง: <b>${fmtTHB(remainReal)}</b></span>
+              </div>
+            </div>
+            <table class="w-full border-collapse border border-indigo-200 text-[9px] leading-tight bg-white">
+              <thead class="bg-indigo-100/80 text-indigo-950">
+                <tr>
+                  <th class="py-1 px-1.5 text-left whitespace-nowrap">เลขที่ใบเสร็จ</th>
+                  <th class="py-1 px-1.5 text-center whitespace-nowrap">ครั้งที่</th>
+                  <th class="py-1 px-1.5 text-left whitespace-nowrap">วันที่ชำระ</th>
+                  <th class="py-1 px-1.5 text-left whitespace-nowrap">แปลง / บ้าน</th>
+                  <th class="py-1 px-1.5 text-left whitespace-nowrap">ช่องทางชำระ</th>
+                  <th class="py-1 px-1.5 text-right whitespace-nowrap">ยอดรับชำระ</th>
+                  <th class="py-1 px-1.5 text-left">หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody>${ppRowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
       document.getElementById('modalBillTitle').textContent = `Report (A4 แนวนอน): ${titlePlot}`;
       document.getElementById('modalBillBody').innerHTML = `
         <div id="printBillArea" class="print-a4-landscape bg-white text-slate-900 p-3 space-y-2 text-[10px]">
@@ -3237,6 +3293,8 @@
               </div>
             </div>
           </div>
+
+          ${plotPayPrintHtml}
 
           <div class="text-[10px] font-bold text-rose-600 pt-0.5">รายการงานแก้ไข , เพิ่ม-ลด : ${esc(titlePlot)} (${bills.length} รายการ · มีเลขบิล ${bills.filter(hasBillNo).length})</div>
           <table class="w-full border-collapse border border-slate-300 text-[9px] leading-tight">
