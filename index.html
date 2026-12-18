@@ -4468,20 +4468,22 @@
       });
     };
 
-        window.openCustomerEditor = function (rowIndex = null) {
+    window.openCustomerEditor = function (rowIndex = null) {
       if (!state.isAdmin) return;
       const c = rowIndex ? state.customers.find(x => x.rowIndex === rowIndex) : { plotName: '', ownerName: '', phone: '', email: '' };
+      if (!c) return;
       document.getElementById('modalGenericTitle').textContent = rowIndex ? (state.lang === 'th' ? 'แก้ไขข้อมูลลูกค้า' : 'Edit Customer') : (state.lang === 'th' ? 'เพิ่มลูกค้าใหม่' : 'New Customer');
       document.getElementById('modalGenericBody').innerHTML = `
         <form id="formEditCust" class="space-y-3">
-          <div><label class="text-xs font-semibold">Plot / House</label><input id="ecPlot" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.plotName)}" required /></div>
-          <div><label class="text-xs font-semibold">Owner Name</label><input id="ecOwner" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.ownerName)}" required /></div>
-          <div><label class="text-xs font-semibold">Phone</label><input id="ecPhone" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.phone)}" /></div>
-          <div><label class="text-xs font-semibold">Email</label><input id="ecEmail" type="email" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.email)}" /></div>
+          <div><label class="text-xs font-semibold">${state.lang === 'th' ? 'แปลง / บ้าน (Plot / House)' : 'Plot / House'}</label><input id="ecPlot" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.plotName)}" required /></div>
+          <div><label class="text-xs font-semibold">${state.lang === 'th' ? 'ชื่อเจ้าของ / ลูกค้า' : 'Owner Name'}</label><input id="ecOwner" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.ownerName)}" required /></div>
+          <div><label class="text-xs font-semibold">${state.lang === 'th' ? 'เบอร์โทรศัพท์' : 'Phone'}</label><input id="ecPhone" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.phone)}" /></div>
+          <div><label class="text-xs font-semibold">${state.lang === 'th' ? 'อีเมล' : 'Email'}</label><input id="ecEmail" type="email" class="glass-input w-full rounded-xl px-3 py-2 text-sm" value="${esc(c.email)}" /></div>
           <button type="submit" class="glass-btn-primary w-full rounded-xl py-2.5 text-sm font-semibold">${state.lang === 'th' ? 'บันทึกข้อมูลลูกค้า' : 'Save Customer'}</button>
         </form>
       `;
-      document.getElementById('modalBill').classList.remove('hidden');
+      document.getElementById('modalBill').classList.add('hidden');
+      document.getElementById('modalGeneric').classList.remove('hidden');
 
       document.getElementById('formEditCust').addEventListener('submit', async (ev) => {
         ev.preventDefault();
