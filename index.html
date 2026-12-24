@@ -3527,7 +3527,7 @@
       const itemsRows = (b.items || []).map((it, idx) => `
         <tr class="border-b border-blue-100/70">
           <td class="py-2 px-2">${idx + 1}</td>
-          <td class="py-2 px-2 font-medium">${esc(it.name)}</td>
+          <td class="py-2 px-2 font-medium whitespace-pre-wrap">${esc(it.name)}</td>
           <td class="py-2 px-2 text-center">${esc(it.unit)}</td>
           <td class="py-2 px-2 text-right">${it.qty}</td>
           <td class="py-2 px-2 text-right">${fmtTHB(it.matCost)}</td>
@@ -3543,7 +3543,7 @@
           <div><span class="text-slate-500 block">${state.lang === 'th' ? 'สถานะรับเงิน' : 'Payment'}</span>${statusBadge(b.paymentStatus)}</div>
           <div><span class="text-slate-500 block">${state.lang === 'th' ? 'เลขที่ใบเสร็จ' : 'Receipt No.'}</span><b>${esc(b.receiptNo || '-')}</b></div>
         </div>
-        <p class="text-xs text-slate-700">${esc(b.description)}</p>
+        <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${esc(b.description)}</p>
         <div class="overflow-x-auto">
           <table class="w-full text-xs border-collapse">
             <thead>
@@ -3625,7 +3625,7 @@
         .map((it, idx) => `
           <tr class="border-b border-slate-200">
             <td class="py-1.5 px-2 text-center">${idx + 1}</td>
-            <td class="py-1.5 px-2">${esc(it.name)}</td>
+            <td class="py-1.5 px-2 whitespace-pre-wrap">${esc(it.name)}</td>
             <td class="py-1.5 px-2 text-center">${esc(it.unit)}</td>
             <td class="py-1.5 px-2 text-right whitespace-nowrap">${Number(it.qty || 1).toLocaleString('en-US')}</td>
             <td class="py-1.5 px-2 text-right whitespace-nowrap">${fmtTHB(it.matCost)}</td>
@@ -3787,7 +3787,7 @@
         .map((it, idx) => `
           <tr class="border-b border-slate-200">
             <td class="py-2 px-2 text-center">${idx + 1}</td>
-            <td class="py-2 px-2">${esc(it.name)}</td>
+            <td class="py-2 px-2 whitespace-pre-wrap">${esc(it.name)}</td>
             <td class="py-2 px-2 text-center">${esc(it.unit)}</td>
             <td class="py-2 px-2 text-right">${Number(it.qty || 1).toLocaleString('en-US')}</td>
             <td class="py-2 px-2 text-right font-semibold">${fmtTHB(it.total)}</td>
@@ -3974,14 +3974,20 @@
           </div>
           <div id="ebCustInfoBadge" class="hidden rounded-xl bg-sky-50/80 border border-sky-200/80 px-3 py-2 text-xs text-sky-900 flex flex-wrap items-center gap-x-4 gap-y-1"></div>
 
-          <div><label class="text-xs font-semibold">${state.lang === 'th' ? 'รายละเอียดงานตามใบวางบิล' : 'Work Scope'}</label><textarea id="ebDesc" rows="2" class="glass-input w-full rounded-xl px-3 py-2 text-sm">${esc(b.description)}</textarea></div>
+          <div>
+            <label class="text-xs font-semibold flex items-center justify-between">
+              <span>${state.lang === 'th' ? 'รายละเอียดงานตามใบวางบิล' : 'Work Scope'}</span>
+              <span class="text-[10px] font-normal text-slate-400">${state.lang === 'th' ? 'กด Enter เพื่อขึ้นบรรทัดใหม่ได้' : 'Press Enter for new line'}</span>
+            </label>
+            <textarea id="ebDesc" rows="3" class="glass-input w-full rounded-xl px-3 py-2 text-sm leading-relaxed resize-y mt-1">${esc(b.description)}</textarea>
+          </div>
 
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-blue-900">${state.lang === 'th' ? 'รายการ (1–15) : รายการ | หน่วย | จำนวน | ค่าวัสดุ | ค่าบริการ | รวม' : 'Line Items (1–15)'}</label>
               <button type="button" id="btnAddBillLine" class="glass-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700">+ ${state.lang === 'th' ? 'เพิ่มรายการ' : 'Add Line'}</button>
             </div>
-            <div id="billLinesContainer" class="space-y-2 max-h-56 overflow-y-auto scrollbar-thin pr-1"></div>
+            <div id="billLinesContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -4035,29 +4041,64 @@
         </form>
       `;
 
+      const autoResizeTextarea = (el) => {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(el.scrollHeight + 2, 56) + 'px';
+      };
+      const ebDescEl = document.getElementById('ebDesc');
+      if (ebDescEl) {
+        ebDescEl.addEventListener('input', () => autoResizeTextarea(ebDescEl));
+        requestAnimationFrame(() => autoResizeTextarea(ebDescEl));
+      }
+
       const linesBox = document.getElementById('billLinesContainer');
       function renderBillLines() {
         linesBox.innerHTML = b.items.map((it, idx) => `
-          <div class="grid grid-cols-12 gap-1.5 items-center glass-input rounded-xl p-2 text-xs" data-line="${idx}">
-            <input type="text" class="col-span-12 sm:col-span-3 bg-white/80 rounded-lg px-2 py-1.5 border border-blue-100 ln-name" placeholder="${state.lang === 'th' ? 'รายการ' : 'Item'}" value="${esc(it.name)}" />
-            <input type="text" class="col-span-3 sm:col-span-2 bg-white/80 rounded-lg px-2 py-1.5 border border-blue-100 ln-unit" placeholder="${state.lang === 'th' ? 'หน่วย' : 'Unit'}" value="${esc(it.unit)}" />
-            <input type="number" step="0.01" class="col-span-3 sm:col-span-1 bg-white/80 rounded-lg px-2 py-1.5 border border-blue-100 text-right ln-qty" placeholder="Qty" value="${Number(it.qty) || 1}" />
-            <input type="number" step="0.01" class="col-span-3 sm:col-span-2 bg-white/80 rounded-lg px-2 py-1.5 border border-blue-100 text-right ln-mat" placeholder="${state.lang === 'th' ? 'ค่าวัสดุ' : 'Mat'}" value="${Number(it.matCost) || 0}" />
-            <input type="number" step="0.01" class="col-span-3 sm:col-span-2 bg-white/80 rounded-lg px-2 py-1.5 border border-blue-100 text-right ln-svc" placeholder="${state.lang === 'th' ? 'ค่าบริการ' : 'Svc'}" value="${Number(it.svcCost) || 0}" />
-            <div class="col-span-10 sm:col-span-1 text-right font-bold text-blue-900 ln-tot">${Number(it.total || 0).toLocaleString('en-US')}</div>
-            <button type="button" class="col-span-2 sm:col-span-1 text-rose-600 font-bold py-1 ln-del" title="Remove">✕</button>
+          <div class="glass-input rounded-xl p-2.5 text-xs space-y-2" data-line="${idx}">
+            <div>
+              <div class="flex items-center justify-between mb-1 text-[10px] font-semibold text-slate-500">
+                <span>${state.lang === 'th' ? `รายการที่ ${idx + 1} (กด Enter เพื่อแบ่งบรรทัดได้)` : `Item #${idx + 1} (Enter for new line)`}</span>
+                <button type="button" class="text-rose-600 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 ln-del" title="Remove">✕ ${state.lang === 'th' ? 'ลบ' : 'Remove'}</button>
+              </div>
+              <textarea rows="2" class="w-full bg-white/90 rounded-lg px-2.5 py-1.5 border border-blue-100 leading-relaxed resize-y ln-name" placeholder="${state.lang === 'th' ? 'พิมพ์รายละเอียดรายการ (กด Enter ขึ้นบรรทัดใหม่ได้)' : 'Item description (Enter for new line)'}">${esc(it.name)}</textarea>
+            </div>
+            <div class="grid grid-cols-12 gap-1.5 items-center">
+              <div class="col-span-3">
+                <span class="block text-[10px] text-slate-400 mb-0.5">${state.lang === 'th' ? 'หน่วย' : 'Unit'}</span>
+                <input type="text" class="w-full bg-white/85 rounded-lg px-2 py-1.5 border border-blue-100 ln-unit" placeholder="${state.lang === 'th' ? 'หน่วย' : 'Unit'}" value="${esc(it.unit)}" />
+              </div>
+              <div class="col-span-2">
+                <span class="block text-[10px] text-slate-400 mb-0.5 text-right">${state.lang === 'th' ? 'จำนวน' : 'Qty'}</span>
+                <input type="number" step="0.01" class="w-full bg-white/85 rounded-lg px-2 py-1.5 border border-blue-100 text-right ln-qty" placeholder="Qty" value="${Number(it.qty) || 1}" />
+              </div>
+              <div class="col-span-2 sm:col-span-3">
+                <span class="block text-[10px] text-slate-400 mb-0.5 text-right">${state.lang === 'th' ? 'ค่าวัสดุ' : 'Mat'}</span>
+                <input type="number" step="0.01" class="w-full bg-white/85 rounded-lg px-2 py-1.5 border border-blue-100 text-right ln-mat" placeholder="${state.lang === 'th' ? 'ค่าวัสดุ' : 'Mat'}" value="${Number(it.matCost) || 0}" />
+              </div>
+              <div class="col-span-3 sm:col-span-2">
+                <span class="block text-[10px] text-slate-400 mb-0.5 text-right">${state.lang === 'th' ? 'ค่าบริการ' : 'Svc'}</span>
+                <input type="number" step="0.01" class="w-full bg-white/85 rounded-lg px-2 py-1.5 border border-blue-100 text-right ln-svc" placeholder="${state.lang === 'th' ? 'ค่าบริการ' : 'Svc'}" value="${Number(it.svcCost) || 0}" />
+              </div>
+              <div class="col-span-2 text-right">
+                <span class="block text-[10px] text-slate-400 mb-0.5">${state.lang === 'th' ? 'รวม' : 'Total'}</span>
+                <div class="font-bold text-blue-900 text-xs sm:text-sm ln-tot">${Number(it.total || 0).toLocaleString('en-US')}</div>
+              </div>
+            </div>
           </div>
         `).join('');
 
         linesBox.querySelectorAll('[data-line]').forEach(rowEl => {
           const idx = Number(rowEl.dataset.line);
+          const nameTa = rowEl.querySelector('.ln-name');
           const syncLine = () => {
+            if (nameTa) autoResizeTextarea(nameTa);
             const qty = Number(rowEl.querySelector('.ln-qty').value) || 0;
             const mat = Number(rowEl.querySelector('.ln-mat').value) || 0;
             const svc = Number(rowEl.querySelector('.ln-svc').value) || 0;
             const lineTot = qty * (mat + svc);
             b.items[idx] = {
-              name: rowEl.querySelector('.ln-name').value.trim(),
+              name: (nameTa ? nameTa.value : '').replace(/^\s*\n|\n\s*$/g, '').trimEnd(),
               unit: rowEl.querySelector('.ln-unit').value.trim(),
               qty,
               matCost: mat,
@@ -4069,7 +4110,8 @@
             document.getElementById('ebNet').value = sum.toFixed(2);
             document.getElementById('ebClientCharge').value = sum.toFixed(2);
           };
-          rowEl.querySelectorAll('input').forEach(inp => inp.addEventListener('input', syncLine));
+          rowEl.querySelectorAll('input, textarea').forEach(inp => inp.addEventListener('input', syncLine));
+          if (nameTa) requestAnimationFrame(() => autoResizeTextarea(nameTa));
           rowEl.querySelector('.ln-del').addEventListener('click', () => {
             if (b.items.length <= 1) return;
             b.items.splice(idx, 1);
@@ -4100,6 +4142,7 @@
         document.getElementById('ebPlot').value = picked.plot || '';
         document.getElementById('ebCust').value = picked.customer || '';
         document.getElementById('ebDesc').value = picked.description || '';
+        if (ebDescEl) requestAnimationFrame(() => autoResizeTextarea(ebDescEl));
         document.getElementById('ebDuration').value = picked.durationDays || '30';
         document.getElementById('ebPayMethod').value = picked.paymentMethod || 'เงินโอนเข้าบัญชี';
         b.items = JSON.parse(JSON.stringify(picked.items && picked.items.length ? picked.items : [{ name: picked.description || '', unit: 'Item', qty: 1, matCost: 0, svcCost: picked.netTotal || 0, total: picked.netTotal || 0 }]));
@@ -4243,7 +4286,7 @@
           docDate: document.getElementById('ebDate').value,
           plot: document.getElementById('ebPlot').value.trim(),
           customer: document.getElementById('ebCust').value.trim(),
-          description: document.getElementById('ebDesc').value.trim(),
+          description: document.getElementById('ebDesc').value.replace(/^\s*\n|\n\s*$/g, '').trimEnd(),
           netTotal: netVal,
           costInfo: Number(document.getElementById('ebCost').value) || 0,
           clientChargeTotal: Number(document.getElementById('ebClientCharge').value) || netVal,
