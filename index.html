@@ -2198,11 +2198,25 @@
       const sorted = sortedAll.filter(hasBillNo);
 
       const isCancelled = isBillCancelledForReport;
-      const isTransfer = b => !isCancelled(b) && (String(b.paymentMethod || '').includes('โอน') || String(b.paymentMethod || '').toUpperCase().includes('TRANSFER'));
-      const isProject = b => !isCancelled(b) && (String(b.paymentMethod || '').includes('โครงการ') || String(b.paymentMethod || '').toUpperCase().includes('PROJECT'));
-      const isWaitingCust = b => !isCancelled(b) && b.paymentStatus !== 'PAID' && (
+      const isProject = b => !isCancelled(b) && (
+        getBillPaymentInfo(b).isProjectPaid ||
+        String(b.paymentMethod || '').includes('โครงการ') ||
+        String(b.paymentMethod || '').toUpperCase().includes('PROJECT')
+      );
+      const isCash = b => !isCancelled(b) && !isProject(b) && (
+        String(b.paymentMethod || '').includes('เงินสด') ||
+        String(b.paymentMethod || '').toUpperCase().includes('CASH')
+      );
+      const isWaitingCust = b => !isCancelled(b) && !isProject(b) && !getBillPaymentInfo(b).isPaidFull && (
+        String(b.paymentMethod || '').includes('ยังไม่ได้ชำระ') ||
+        String(b.paymentMethod || '').includes('รอรับชำระเงิน') ||
+        String(b.paymentStatus || '').includes('ยังไม่ได้ชำระ') ||
         String(b.remark || '').toUpperCase().includes('ON GOING') ||
         String(b.remark || '').includes('พิจารณา')
+      );
+      const isTransfer = b => !isCancelled(b) && !isProject(b) && !isCash(b) && !isWaitingCust(b) && (
+        String(b.paymentMethod || '').includes('โอน') ||
+        String(b.paymentMethod || '').toUpperCase().includes('TRANSFER')
       );
       const billNoCounts = {};
       sorted.forEach(b => {
@@ -2218,6 +2232,7 @@
       const totalAll = sorted;
       const projBills = sorted.filter(isProject);
       const transferBills = sorted.filter(isTransfer);
+      const cashBills = sorted.filter(isCash);
       const waitingBills = sorted.filter(isWaitingCust);
       const cancelBills = sorted.filter(isCancelled);
       const dupBills = sorted.filter(isDuplicate);
@@ -2247,7 +2262,8 @@
         { label: 'จำนวนใบวางบิลทั้งสิ้น', count: totalAll.length, unit: 'ใบวางบิล', amt: sumNet(totalAll), rowCls: 'bg-emerald-100/90 text-emerald-950 font-bold' },
         { label: 'จำนวนใบวางบิลโครงการที่ออกทั้งสิ้น', count: projBills.length, unit: 'ใบวางบิล', amt: sumNet(projBills), rowCls: 'bg-blue-50/70 text-slate-800 font-semibold' },
         { label: 'จำนวนใบวางบิลเงินโอนเข้าบัญชีที่ออกทั้งสิ้น', count: transferBills.length, unit: 'ใบวางบิล', amt: sumNet(transferBills), rowCls: 'bg-slate-100/80 text-slate-800 font-semibold' },
-        { label: 'จำนวนใบวางบิลที่รอลูกค้าพิจารณา', count: waitingBills.length, unit: 'ใบวางบิล', amt: sumNet(waitingBills), rowCls: 'bg-rose-100/80 text-rose-950 font-semibold' },
+        { label: 'จำนวนใบวางบิลที่ชำระเป็นเงินสด', count: cashBills.length, unit: 'ใบวางบิล', amt: sumNet(cashBills), rowCls: 'bg-teal-50/80 text-teal-900 font-semibold' },
+        { label: 'จำนวนใบวางบิลที่รอลูกค้าพิจารณา (ยังไม่ได้ชำระ)', count: waitingBills.length, unit: 'ใบวางบิล', amt: sumNet(waitingBills), rowCls: 'bg-rose-100/80 text-rose-950 font-semibold' },
         { label: 'จำนวนใบวางบิลที่ลูกค้ายกเลิก (ส่วนลด - คืนเงิน)', count: cancelBills.length, unit: 'ใบวางบิล', amt: sumNet(cancelBills), rowCls: 'bg-red-600 text-white font-bold' },
         { label: 'จำนวนใบวางบิลที่เป็นบ้านที่วางบิลซ้ำ', count: dupBills.length, unit: 'ใบวางบิล', amt: sumNet(dupBills), rowCls: 'bg-sky-100/70 text-slate-800 font-semibold' },
         { label: 'ชำระแล้ว 50% (เฉพาะบิลเดี่ยว)', count: paid50SoloBills.length, unit: 'ใบวางบิล', amt: paid50SoloAmt > 0 ? -paid50SoloAmt : 0, rowCls: 'bg-sky-100 text-sky-900 font-bold' },
