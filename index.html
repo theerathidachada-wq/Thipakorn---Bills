@@ -2222,16 +2222,25 @@
       const cancelBills = sorted.filter(isCancelled);
       const dupBills = sorted.filter(isDuplicate);
       const paid50Bills = sorted.filter(isPaid50);
-      const paid50DeductAmt = paid50Bills.reduce((s, b) => s + getBillPaymentInfo(b).paid, 0);
       const pendingBills = sorted.filter(isPendingPay);
       const remainingBeforeLump = pendingBills.reduce((s, b) => s + getBillPaymentInfo(b).remaining, 0);
 
       const plotPayList = (state.plotPayments || []).filter(p => plotVal === 'ALL' || p.plot === plotVal);
       const plotPaySorted = [...plotPayList].sort((a, b) => (Number(a.roundNo) || 0) - (Number(b.roundNo) || 0) || String(a.payDate || '').localeCompare(String(b.payDate || '')));
       const isAllocatedBatch = p => String(p.note || '').includes('[ALLOC]');
+      const allocatedBillNos = new Set();
+      plotPaySorted.filter(isAllocatedBatch).forEach(p => {
+        const matches = String(p.note || '').match(/[A-Z]{2}\d{4}-\d+/gi) || [];
+        matches.forEach(no => allocatedBillNos.add(no.trim().toUpperCase()));
+      });
+      const paid50SoloBills = paid50Bills.filter(b => !allocatedBillNos.has(String(b.billNo || '').trim().toUpperCase()));
+      const paid50SoloAmt = Math.round(paid50SoloBills.reduce((s, b) => s + getBillPaymentInfo(b).paid, 0) * 100) / 100;
+      const paidFullSoloBills = sorted.filter(b => !isCancelled(b) && getBillPaymentInfo(b).isPaidFull && !allocatedBillNos.has(String(b.billNo || '').trim().toUpperCase()));
+      const paidFullSoloAmt = Math.round(paidFullSoloBills.reduce((s, b) => s + getBillPaymentInfo(b).paid, 0) * 100) / 100;
       const plotPayUnallocatedTotal = plotPaySorted.filter(p => !isAllocatedBatch(p)).reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const plotPayAllTotal = plotPaySorted.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const plotPayTotal = plotPayUnallocatedTotal;
+      const plotPayAllTotal = Math.round(plotPaySorted.reduce((s, p) => s + (Number(p.amount) || 0), 0) * 100) / 100;
+      const totalPaidCombined = Math.round((paidFullSoloAmt + paid50SoloAmt + plotPayAllTotal) * 100) / 100;
+      const totalPaidItemsCount = paidFullSoloBills.length + paid50SoloBills.length + plotPaySorted.length;
       const remainingPayAmt = Math.max(0, Math.round((remainingBeforeLump - plotPayUnallocatedTotal) * 100) / 100);
 
       const summaryRows = [
@@ -2241,8 +2250,9 @@
         { label: 'จำนวนใบวางบิลที่รอลูกค้าพิจารณา', count: waitingBills.length, unit: 'ใบวางบิล', amt: sumNet(waitingBills), rowCls: 'bg-rose-100/80 text-rose-950 font-semibold' },
         { label: 'จำนวนใบวางบิลที่ลูกค้ายกเลิก (ส่วนลด - คืนเงิน)', count: cancelBills.length, unit: 'ใบวางบิล', amt: sumNet(cancelBills), rowCls: 'bg-red-600 text-white font-bold' },
         { label: 'จำนวนใบวางบิลที่เป็นบ้านที่วางบิลซ้ำ', count: dupBills.length, unit: 'ใบวางบิล', amt: sumNet(dupBills), rowCls: 'bg-sky-100/70 text-slate-800 font-semibold' },
-        { label: 'จำนวนใบวางบิลที่ชำระแล้ว 50% (หักยอดชำระแล้ว)', count: paid50Bills.length, unit: 'ใบวางบิล', amt: paid50DeductAmt > 0 ? -paid50DeductAmt : 0, rowCls: 'bg-sky-100 text-sky-900 font-bold' },
-        { label: 'ยอดแบ่งชำระรวมไม่ระบุบิล (หักยอดชำระแล้ว)', count: plotPaySorted.length, unit: 'ครั้ง', amt: plotPayTotal > 0 ? -plotPayTotal : 0, rowCls: 'bg-indigo-100 text-indigo-900 font-bold' },
+        { label: 'ชำระแล้ว 50% (เฉพาะบิลเดี่ยว)', count: paid50SoloBills.length, unit: 'ใบวางบิล', amt: paid50SoloAmt > 0 ? -paid50SoloAmt : 0, rowCls: 'bg-sky-100 text-sky-900 font-bold' },
+        { label: 'ยอดแบ่งชำระ (ชำระหลายบิล / ไม่ระบุบิล)', count: plotPaySorted.length, unit: 'ครั้ง', amt: plotPayAllTotal > 0 ? -plotPayAllTotal : 0, rowCls: 'bg-indigo-100 text-indigo-900 font-bold' },
+        { label: 'รวมยอดชำระแล้ว', count: totalPaidItemsCount, unit: 'รายการ', amt: totalPaidCombined > 0 ? -totalPaidCombined : 0, rowCls: 'bg-emerald-200/80 text-emerald-950 font-extrabold' },
         { label: 'จำนวนใบวางบิลที่ค้างรับชำระ (ยอดคงเหลือจริงที่ลูกค้าต้องชำระ)', count: pendingBills.length, unit: 'ใบวางบิล', amt: remainingPayAmt, rowCls: 'bg-amber-50/90 text-amber-900 font-extrabold' }
       ];
 
@@ -2348,7 +2358,7 @@
                 : (pInfo.isPaid50
                   ? '<span class="inline-flex px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[11px] font-bold">ชำระแล้ว 50%</span>'
                   : (b.paymentMethod
-                    ? `<span class="inline-flex px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold">${esc(b.paymentMethod)}</span>`
+                    ? `<span class="inline-flex px-2 py-0.5 rounded ${b.paymentMethod === 'รอรับชำระเงิน' ? 'bg-amber-100 text-amber-800' : (b.paymentMethod === 'ยังไม่ได้ชำระ' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800')} text-[11px] font-semibold">${esc(b.paymentMethod)}</span>`
                     : statusBadge(b.paymentStatus)))));
           const remarkTxt = b.remark || (b.paymentStatus === 'PAID' ? 'DONE' : 'ON GOING');
           const remarkCls = String(remarkTxt).toUpperCase() === 'DONE'
@@ -3990,6 +4000,8 @@
               <select id="ebPayMethod" class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1">
                 <option value="เงินโอนเข้าบัญชี" ${b.paymentMethod === 'เงินโอนเข้าบัญชี' ? 'selected' : ''}>เงินโอนเข้าบัญชี</option>
                 <option value="เงินสด" ${b.paymentMethod === 'เงินสด' ? 'selected' : ''}>เงินสด</option>
+                <option value="รอรับชำระเงิน" ${b.paymentMethod === 'รอรับชำระเงิน' ? 'selected' : ''}>รอรับชำระเงิน</option>
+                <option value="ยังไม่ได้ชำระ" ${b.paymentMethod === 'ยังไม่ได้ชำระ' ? 'selected' : ''}>ยังไม่ได้ชำระ</option>
               </select>
             </div>
             <div><label class="text-xs font-bold text-emerald-900">${state.lang === 'th' ? 'เลขที่ใบเสร็จ' : 'Receipt No.'}</label><input id="ebReceipt" class="glass-input w-full rounded-xl px-3 py-2 text-sm mt-1" value="${esc(b.receiptNo)}" /></div>
